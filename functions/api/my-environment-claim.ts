@@ -107,7 +107,7 @@ Connect · Contribute · Create`
   }
 }
 
-export const onRequestPost: PagesFunction<PassageEnv> = async ({request,env}) => {
+const legacyOnRequestPost: PagesFunction<PassageEnv> = async ({request,env}) => {
   try {
     const origin=new URL(request.url).origin
     const requestOrigin=request.headers.get("origin")
@@ -132,3 +132,10 @@ export const onRequestPost: PagesFunction<PassageEnv> = async ({request,env}) =>
   }
 }
 export const onRequest: PagesFunction = async () => json({error:"method not allowed"},405)
+export const onRequestPost:PagesFunction<PassageEnv>=async context=>{
+  if((context.env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN==="enabled"){
+    const {handleNativeOwnerRoute}=await import("../_lib/ops01/receiving/current-state-runtime.mjs")
+    return handleNativeOwnerRoute(context.request,context.env,"claim")
+  }
+  return legacyOnRequestPost(context)
+}

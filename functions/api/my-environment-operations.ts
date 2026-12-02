@@ -34,7 +34,7 @@ async function sessionFor(request:Request,env:PassageEnv){
   return resolveEnvironmentSession(raw,env)
 }
 
-export const onRequestGet:PagesFunction<PassageEnv>=async({request,env})=>{
+const legacyOnRequestGet:PagesFunction<PassageEnv>=async({request,env})=>{
   try{
     const session=await sessionFor(request,env)
     const primitives=await read(env,"c3_envpac_runtime_primitive",{
@@ -60,4 +60,16 @@ export const onRequestGet:PagesFunction<PassageEnv>=async({request,env})=>{
     const reason=error instanceof Error?error.message:"operations_resolution_failed"
     return json({ok:false,standing:"HLD",reason},reason==="environment_claim_required"?401:500)
   }
+}
+export const onRequestGet:PagesFunction<PassageEnv>=async context=>{
+  if((context.env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN==="enabled"){
+    const {handleNativeOwnerRoute}=await import("../_lib/ops01/receiving/current-state-runtime.mjs")
+    return handleNativeOwnerRoute(context.request,context.env,"operations")
+  }
+  return legacyOnRequestGet(context)
+}
+export const onRequestPost:PagesFunction<PassageEnv>=async context=>{
+  if((context.env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN!=="enabled")return json({standing:"DNR",reason:"native_owner_release_not_enabled"},405)
+  const {handleNativeOwnerRoute}=await import("../_lib/ops01/receiving/current-state-runtime.mjs")
+  return handleNativeOwnerRoute(context.request,context.env,"operations")
 }

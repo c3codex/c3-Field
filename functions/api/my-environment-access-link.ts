@@ -10,7 +10,7 @@ function page(message=""){
 
 export const onRequestGet:PagesFunction<PassageEnv>=async()=>page()
 
-export const onRequestPost:PagesFunction<PassageEnv>=async({request,env})=>{
+const legacyOnRequestPost:PagesFunction<PassageEnv>=async({request,env})=>{
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     return new Response(JSON.stringify({standing:"invalid_request",message:"A JSON submission is required."}),{status:415,headers:jsonHeaders})
   const origin=request.headers.get("origin")
@@ -25,3 +25,10 @@ export const onRequestPost:PagesFunction<PassageEnv>=async({request,env})=>{
 }
 
 export const onRequest:PagesFunction=async()=>new Response("method not allowed",{status:405,headers:{...headers,allow:"GET, POST"}})
+export const onRequestPost:PagesFunction<PassageEnv>=async context=>{
+  if((context.env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN==="enabled"){
+    const {handleNativeOwnerRoute}=await import("../_lib/ops01/receiving/current-state-runtime.mjs")
+    return handleNativeOwnerRoute(context.request,context.env,"accessLink")
+  }
+  return legacyOnRequestPost(context)
+}

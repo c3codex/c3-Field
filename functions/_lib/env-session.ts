@@ -106,9 +106,15 @@ export async function createEnvironmentSession(claim:OwnerClaim,env:PassageEnv,s
 }
 export async function resolveEnvironmentSession(token:string,env:PassageEnv):Promise<EnvironmentSession>{
   if(!/^[a-f0-9]{64}$/.test(token)) throw new Error("session_shape")
+  if((env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN==="enabled"){
+    try{
+      const {readNativeOwnerSession}=await import("./ops01/receiving/current-state-runtime.mjs")
+      return await readNativeOwnerSession(token,env)
+    }catch{/* Legacy read sessions remain separate; qualified sessions never fall back below. */}
+  }
   const tokenHash=await sha256(token)
   const q=new URLSearchParams({
-    select:"session_key,envpac_key,env_key,subject_type,subject_key,standing,expires_at,revoked_at",
+    select:"session_key,envpac_key,env_key,subject_type,subject_key,standing,expires_at,revoked_at,metadata",
     token_sha256:"eq."+tokenHash,
     standing:"eq.active",
     revoked_at:"is.null",
@@ -117,6 +123,7 @@ export async function resolveEnvironmentSession(token:string,env:PassageEnv):Pro
   const rows=await (await rest(env,"c3_env_runtime_session?"+q)).json() as Array<Record<string,unknown>>
   const row=rows[0]
   if(!row || typeof row.expires_at!=="string" || Date.parse(row.expires_at)<=Date.now()) throw new Error("session_expired")
+  if((row.metadata as Record<string,unknown>|undefined)?.session_class==="owner_claim_v2") throw new Error("native_owner_session_required")
   await activeOwnerGrant(env,String(row.envpac_key),String(row.subject_key))
   if(typeof row.session_key==="string"){
     const p=new URLSearchParams({session_key:"eq."+row.session_key})
