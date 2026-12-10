@@ -1,0 +1,130 @@
+name: Registrar formation fixture only
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Exact reviewed workflow commit SHA (40 lowercase hex)
+        required: true
+        type: string
+      challenge:
+        description: Fresh verifier challenge (64 lowercase hex; not a secret)
+        required: true
+        type: string
+permissions: {}
+jobs:
+  fixture-only:
+    if: github.ref == 'refs/heads/registrar-formation' && github.event_name == 'workflow_dispatch'
+    environment: c3-registrar-formation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EXPECTED_SHA: ${{ inputs.reviewed_commit }}
+      CHALLENGE: ${{ inputs.challenge }}
+    steps:
+      - name: Run only synthetic role and disposable signing tests
+        shell: bash
+        run: |
+          python3 -I - <<'PYTHON'
+          import hashlib, json, os, re, subprocess, tempfile, time, uuid
+          from pathlib import Path
+
+          # Formation-only fixtures. Never contacts a provider or invokes a model.
+          # No production key, session, grant, proof, or registration is created.
+          ROLE = 'c3_registrar_ci_v1'
+          ENV = 'env_c3ops'
+
+          def refuse(condition, message):
+              if not condition:
+                  raise ValueError(message)
+
+          def check_run():
+              sha = os.environ['EXPECTED_SHA']
+              nonce = os.environ['CHALLENGE']
+              refuse(bool(re.fullmatch('[0-9a-f]{40}', sha)), 'invalid pin')
+              refuse(bool(re.fullmatch('[0-9a-f]{64}', nonce)), 'invalid challenge')
+              refuse(os.environ['GITHUB_REPOSITORY'] == 'c3codex/c3-Field', 'repository refused')
+              refuse(os.environ['GITHUB_REF'] == 'refs/heads/registrar-formation', 'branch refused')
+              refuse(os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch', 'event refused')
+              refuse(os.environ['GITHUB_SHA'] == sha == os.environ['GITHUB_WORKFLOW_SHA'], 'commit mismatch')
+              refuse(os.environ.get('GITHUB_RUN_ATTEMPT') == '1', 'replay attempt refused')
+              return sha, nonce
+
+          def require_fixture(session, expected_uid, expected_session, now):
+              refuse(session.get('fixture') is True, 'not a fixture')
+              refuse(session['uid'] == expected_uid and session['session'] == expected_session, 'wrong provider/session')
+              refuse(session['uid'] not in session['contributors'], 'contributor cannot review')
+              refuse(session['expires'] > now and not session['withdrawn'], 'expired/withdrawn')
+              refuse(session['role'] == ROLE and session['environment'] == ENV, 'wrong role/environment')
+              return {'role': ROLE, 'environment': ENV, 'provider_uid': expected_uid, 'session': expected_session, 'effect_authority': False}
+
+          def command(*args):
+              return subprocess.run(args, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+
+          def sign(key, message, target):
+              command('openssl', 'dgst', '-sha256', '-sign', str(key), '-out', str(target), str(message))
+
+          def verifies(pub, message, sig):
+              return subprocess.run(['openssl','dgst','-sha256','-verify',str(pub),'-signature',str(sig),str(message)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+          def run():
+              sha, nonce = check_run()
+              checks = []
+              def passed(name, condition):
+                  refuse(condition, name)
+                  checks.append(name)
+              def rejected(name, fn):
+                  try: fn()
+                  except ValueError: checks.append(name); return
+                  raise RuntimeError(name + ' accepted')
+              def changed(name, value):
+                  old = os.environ[name]; os.environ[name] = value
+                  try: check_run()
+                  finally: os.environ[name] = old
+              rejected('wrong commit refused', lambda: changed('GITHUB_SHA', '0'*40 if sha != '0'*40 else '1'*40))
+              rejected('wrong repository refused', lambda: changed('GITHUB_REPOSITORY','fixture/other'))
+              rejected('wrong branch refused', lambda: changed('GITHUB_REF','refs/heads/c3field'))
+              rejected('wrong event refused', lambda: changed('GITHUB_EVENT_NAME','pull_request'))
+              rejected('retry refused', lambda: changed('GITHUB_RUN_ATTEMPT','2'))
+              uid, sid = str(uuid.uuid4()), str(uuid.uuid4())
+              now = int(time.time())
+              fixture = {'fixture':True,'uid':uid,'session':sid,'contributors':[str(uuid.uuid4())], 'expires':now+300,'withdrawn':False,'role':ROLE,'environment':ENV}
+              boundary = require_fixture(fixture,uid,sid,now)
+              passed('valid synthetic session shape', boundary['effect_authority'] is False)
+              def check(**changes): return require_fixture(fixture|changes,uid,sid,now)
+              rejected('wrong session refused', lambda: check(session=str(uuid.uuid4())))
+              rejected('contributor refused', lambda: check(contributors=[uid]))
+              rejected('expired session refused', lambda: check(expires=now))
+              rejected('withdrawn session refused', lambda: check(withdrawn=True))
+              rejected('wrong role refused', lambda: check(role='executor'))
+              rejected('non-fixture refused', lambda: check(fixture=False))
+              # Only an interface test: two deterministic model-return fixtures, no model invocation.
+              fixture_a = {'model':'fixture-a','review_sha256':hashlib.sha256(b'fixture review').hexdigest()}
+              fixture_b = fixture_a | {'model':'fixture-b'}
+              def bind_return(model_return):
+                  return boundary | {'review_sha256':model_return['review_sha256']}
+              passed('fixture model swap preserves role/session/scope/no-authority',bind_return(fixture_a)==bind_return(fixture_b))
+              # Ephemeral RSA-3072 test key. Never prints modulus, signature, or key.
+              # This challenge is deliberately NOT the production WorkloadProof domain.
+              with tempfile.TemporaryDirectory(prefix='registrar-fixture-') as d:
+                  p=Path(d); key=p/'fixture.key'; pub=p/'fixture.pub'; sig=p/'fixture.sig'; msg=p/'message'; other=p/'other'
+                  os.umask(0o077)
+                  command('openssl','genpkey','-algorithm','RSA','-pkeyopt','rsa_keygen_bits:3072','-pkeyopt','rsa_keygen_pubexp:65537','-out',str(key))
+                  command('openssl','pkey','-in',str(key),'-pubout','-out',str(pub))
+                  modulus=command('openssl','rsa','-in',str(key),'-noout','-modulus').decode().strip().split('=',1)[1].lower()
+                  passed('RSA-3072 modulus shape compatible with bind-preview',bool(re.fullmatch('[89a-f][0-9a-f]{766}[13579bdf]',modulus)))
+                  raw='|'.join(['registrar-formation-fixture-v1',sha,nonce,uid,sid,ROLE,ENV,'NO-AUTH']).encode('ascii')
+                  msg.write_bytes(raw)
+                  sign(key,msg,sig)
+                  passed('detached RSA signature length 384',sig.stat().st_size==384)
+                  passed('RSA PKCS#1 v1.5 SHA-256 verification',verifies(pub,msg,sig))
+                  other.write_bytes(raw+b'altered')
+                  passed('altered challenge refused',not verifies(pub,other,sig))
+                  other.write_bytes(raw.replace(sid.encode(),str(uuid.uuid4()).encode()))
+                  passed('changed session refused by signature',not verifies(pub,other,sig))
+                  other.write_bytes(raw.replace(ROLE.encode(),b'executor'))
+                  passed('changed role refused by signature',not verifies(pub,other,sig))
+              passed('fixture temporary directory removed',not p.exists())
+              return {'standing':'ACT_FIXTURE_ONLY','checks':checks,'count':len(checks),'source_commit_pin':sha,'challenge_sha256':hashlib.sha256(bytes.fromhex(nonce)).hexdigest(),'provider_authenticated':False,'model_invoked':False,'native_occupation':False,'durable_key_custody':False,'effect_authority':False,'production_writes':0,'runner':os.environ.get('RUNNER_ENVIRONMENT','local_fixture')}
+
+          if __name__=='__main__': print(json.dumps(run(),indent=2))
+          PYTHON
