@@ -21,15 +21,19 @@ function snapshot(o,r,assetKey){
  const hits=r.members.filter(m=>m?.assetKey===assetKey);
  if(hits.length!==1)return null;
  const m=hits[0];
+ const shared=r.presentationClass==='shared_system';
+ const provenance=shared
+  ?m.sourceClass==='registered_shared_system'&&key(m.sourceKey)&&m.sourceSha256===m.sha256
+  :key(m.srcKey)&&key(m.srcReceipt);
  if(m.standing!=="ACT"||m.pacKey!==r.webpacKey||m.surface!=="current_state"||!key(m.bindingKey)||
-  !key(m.srcKey)||!key(m.srcReceipt)||!key(m.assetKey)||!sha(m.sha256)||m.hashAlgorithm!=="sha256"||
+  !provenance||!key(m.assetKey)||!sha(m.sha256)||m.hashAlgorithm!=="sha256"||
   m.runtimeUri!=="/api/free-media?asset="+m.assetKey||m.provider!=="supabase"||!key(m.bucket)||
   typeof m.objectPath!=="string"||m.objectPath.length>240||!/^[-A-Za-z0-9_(). /]+\.webp$/.test(m.objectPath)||
   m.objectPath.split("/").some(x=>!x||x==="."||x==="..")||m.mime!=="image/webp"||
   !Number.isSafeInteger(m.bytes)||m.bytes<=12||m.bytes>imageLimit)return null;
  const fingerprint=JSON.stringify([o.subjectKey,o.envKey,o.envpacKey,o.contextRef,o.expiresAt,r.webpacKey,r.designpacKey,
   r.registrationReceipt,r.designRegistrationSha256,r.manifestKey,r.manifestSha256,m.assetKey,m.bindingKey,m.srcKey,m.srcReceipt,r.releaseRef,r.projectionSha,
-  m.runtimeUri,m.provider,m.bucket,m.objectPath,m.sha256,m.bytes]);
+  m.runtimeUri,m.provider,m.bucket,m.objectPath,m.sha256,m.bytes,r.presentationClass,m.sourceClass,m.sourceKey,m.sourceSha256]);
  return {m,fingerprint};
 }
 function webp(b){
@@ -95,6 +99,7 @@ async function readOwnGlyphPresentation(session4,env2){
  const native=release?.presentation_class==='shared_system'?release:release?.current_state_owner_glyph_free;
  const shared=native?.presentation_class==='shared_system';
  if(native?.standing!=='ACT'||native.authority_effect!=='none'||native.envpac_key!==session4.envpacKey||
+    (shared&&(native.env_key!==session4.envKey||native.subject_key!==session4.subjectKey))||
     (shared?native.receiver_confirmation!=='authenticated_owner_shared_system':native.receiver_confirmation!=='authenticated_owner_private_release')||!ownGlyphKey(shared?native.free_snapshot_key:native.owner_release_ref)||
     !ownGlyphKey(native.free_snapshot_key)||!ownGlyphHash(native.projection_sha256)||!ownGlyphHash(native.design_registration_sha256)||
     !ownGlyphKey(native.designpac_key)||!ownGlyphKey(native.webpac_key))return null;
@@ -103,6 +108,20 @@ async function readOwnGlyphPresentation(session4,env2){
     composition.environment_key!==(shared?native.source_env_key:session4.envKey)||composition.webpac_key!==native.webpac_key||
     composition.designpac_key!==native.designpac_key||composition.registration_sha256!==native.design_registration_sha256||
     !Array.isArray(composition.glyphs)||composition.glyphs.length<1||composition.glyphs.length>64)return null;
+ if(shared){
+  const [m,receipt]=await Promise.all([
+   ownGlyphRegistry(env2,'c3_pac_member','member_key,pac_key,member_kind,member_role,standing,integrity_algorithm,integrity_value,metadata',
+    {pac_key:native.webpac_key,member_kind:'record',member_role:'presentation_manifest',standing:'active'}),
+   ownGlyphRegistry(env2,'c3_pac_registration_receipt','registration_key,pac_key,registration_sha256,standing',
+    {pac_key:native.designpac_key,registration_sha256:native.design_registration_sha256,standing:'registered'})
+  ]);
+  if(!m||!receipt||!ownGlyphKey(m.member_key)||!ownGlyphKey(receipt.registration_key)||
+     !ownGlyphHash(native.web_projection_sha256)||m.integrity_algorithm!=='sha256'||m.integrity_value!==native.web_projection_sha256||
+     m.metadata?.host!=='my.c3field.online'||m.metadata?.runtime_surface!=='/my-environment'||
+     JSON.stringify(ownGlyphJSON(m.metadata))!==JSON.stringify(ownGlyphJSON(native.web_projection))||
+     JSON.stringify(ownGlyphJSON(m.metadata?.environmental_glyph_composition))!==JSON.stringify(ownGlyphJSON(composition)))return null;
+  return {native,composition,receipt,manifest:{manifest_key:m.member_key,integrity_value:m.integrity_value,composition}};
+ }
  const [manifest,receipt]=await Promise.all([
   ownGlyphRegistry(env2,'c3_webpac_presentation_manifest','manifest_key,canonical_host,canonical_path,pac_key,integrity_algorithm,integrity_value,composition',
   {canonical_host:'my.c3field.online',canonical_path:'/my-environment',pac_key:native.webpac_key}),
@@ -123,6 +142,24 @@ async function readOwnGlyphMember(session4,env2,assetKey){
  if(!refs.length||refs.some(m=>m.sha256!==refs[0].sha256||m.runtime_uri!=='/api/free-media?asset='+assetKey))return null;
  const ref=refs[0];
  if(!ownGlyphHash(ref.sha256))return null;
+ if(v.native.presentation_class==='shared_system'){
+  // PAC Base member custody is the existing authoritative runtime mapping.
+  // Shared artwork needs no duplicate c3Ops asset or participant SRC admission.
+  const m=await ownGlyphRegistry(env2,'c3_pac_member','member_key,pac_key,member_kind,member_role,source_object_key,standing,custody_provider,custody_identifier,custody_location,runtime_uri,integrity_algorithm,integrity_value,metadata',
+   {pac_key:v.native.webpac_key,member_kind:'asset',member_role:'presentation_media',source_object_key:assetKey,standing:'active'});
+  if(!m||!ownGlyphKey(m.member_key)||m.custody_provider!=='supabase'||!ownGlyphKey(m.custody_identifier)||
+     typeof m.custody_location!=='string'||m.runtime_uri!==ref.runtime_uri||m.integrity_algorithm!=='sha256'||m.integrity_value!==ref.sha256||
+     m.metadata?.mime!=='image/webp'||!Number.isSafeInteger(m.metadata?.bytes)||m.metadata.bytes<=12||m.metadata.bytes>2_000_000||
+     m.metadata.width!==ref.width||m.metadata.height!==ref.height)return null;
+  return {standing:'ACT',authority_effect:'none',presentationClass:'shared_system',subjectKey:session4.subjectKey,envKey:session4.envKey,envpacKey:session4.envpacKey,
+   contextRef:session4.authorizationContextRef,canonicalHost:'my.c3field.online',releaseEffective:true,withdrawn:false,
+   webpacKey:v.native.webpac_key,designpacKey:v.native.designpac_key,designRegistrationSha256:v.native.design_registration_sha256,
+   registrationReceipt:v.receipt.registration_key,manifestKey:v.manifest.manifest_key,manifestSha256:v.manifest.integrity_value,
+   releaseRef:v.native.free_snapshot_key,projectionSha:v.native.projection_sha256,
+   members:[{standing:'ACT',pacKey:v.native.webpac_key,surface:'current_state',bindingKey:m.member_key,sourceClass:'registered_shared_system',
+    sourceKey:m.member_key,sourceSha256:m.integrity_value,assetKey,sha256:ref.sha256,hashAlgorithm:'sha256',runtimeUri:ref.runtime_uri,
+    provider:'supabase',bucket:m.custody_identifier,objectPath:m.custody_location,mime:m.metadata.mime,bytes:m.metadata.bytes}]};
+ }
  const [a,b]=await Promise.all([
   ownGlyphRegistry(env2,'c3ops_asset_record','asset_key,src_key,standing,public_retrieval_standing,content_hash,hash_algorithm,byte_size,mime_type,authoritative_custody_provider,authoritative_custody_identifier,authoritative_custody_location,free_eligibility,current_free_binding',
    {asset_key:assetKey,owning_system_key:'c3_field'}),
@@ -135,14 +172,17 @@ async function readOwnGlyphMember(session4,env2,assetKey){
     b.object_path!==a.authoritative_custody_location||b.metadata?.source_asset_key!==assetKey||!ownGlyphKey(a.src_key))return null;
  const src=await ownGlyphRegistry(env2,'codex_source_reference','source_key,source_hash,readonly,source_status',{source_key:a.src_key});
  if(!src||src.readonly!==true||src.source_status!=='committed'||src.source_hash!==ref.sha256)return null;
- // An application-authenticated route must not serve from a public provider origin.
- if(!await ownGlyphPrivateBucket(env2,b.bucket_name))return null;
- return {standing:'ACT',authority_effect:'none',subjectKey:session4.subjectKey,envKey:session4.envKey,envpacKey:session4.envpacKey,
+ // Shared artwork keeps its exact established custody. An authenticated reader
+ // does not make a shared Source/System asset owner-private. Private owner media
+ // retains the private-bucket protection; neither branch returns a provider URL.
+ const shared=v.native.presentation_class==='shared_system';
+ if(!shared&&!await ownGlyphPrivateBucket(env2,b.bucket_name))return null;
+ return {standing:'ACT',authority_effect:'none',presentationClass:shared?'shared_system':'owner_private',subjectKey:session4.subjectKey,envKey:session4.envKey,envpacKey:session4.envpacKey,
   contextRef:session4.authorizationContextRef,canonicalHost:'my.c3field.online',releaseEffective:true,withdrawn:false,
   webpacKey:v.native.webpac_key,designpacKey:v.native.designpac_key,designRegistrationSha256:v.native.design_registration_sha256,
   registrationReceipt:v.receipt.registration_key,manifestKey:v.manifest.manifest_key,manifestSha256:v.manifest.integrity_value,
   releaseRef:v.native.presentation_class==='shared_system'?v.native.free_snapshot_key:v.native.owner_release_ref,projectionSha:v.native.projection_sha256,
-  members:[{standing:'ACT',pacKey:v.native.webpac_key,surface:'current_state',bindingKey:b.binding_key,srcKey:src.source_key,srcReceipt:src.source_key,
+  members:[{standing:'ACT',pacKey:v.native.webpac_key,surface:'current_state',bindingKey:b.binding_key,...(shared?{sourceClass:'registered_shared_system',sourceKey:src.source_key,sourceSha256:src.source_hash}:{srcKey:src.source_key,srcReceipt:src.source_key}),
    assetKey,sha256:ref.sha256,hashAlgorithm:a.hash_algorithm,runtimeUri:ref.runtime_uri,provider:'supabase',bucket:b.bucket_name,objectPath:b.object_path,mime:a.mime_type,bytes:a.byte_size}]};
 }
 async function ownGlyphPrivateBucket(env2,bucket){

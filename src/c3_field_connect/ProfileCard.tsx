@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react'
 export type ProfileCardContent={
   display_label:string
   about?:string|null
@@ -7,9 +8,13 @@ export type ProfileCardContent={
 }
 
 // Shared presentation only. Rendering a card creates no sharing authority.
-export default function ProfileCard({profile,visibilityLabel}:{profile:ProfileCardContent;visibilityLabel?:string}){
+export default function ProfileCard({profile,visibilityLabel,imageSrc}:{profile:ProfileCardContent;visibilityLabel?:string;imageSrc?:string}){
+  const [failed,setFailed]=useState(false)
+  useEffect(()=>setFailed(false),[imageSrc])
   return <div className="myenv-profile-review-card">
     <div className="myenv-profile-review-head">
+      {imageSrc&&!failed&&<img src={imageSrc} alt={profile.display_label+" profile picture"} width={96} height={96} style={{objectFit:"cover"}} onError={()=>setFailed(true)}/>}
+      {failed&&<span>Picture unavailable</span>}
       <div>
         <p className="myenv-kicker">PROFILE</p>
         <h3>{profile.display_label}</h3>

@@ -54,7 +54,7 @@ function record(value:unknown){
 }
 async function personalPacs(env:PassageEnv,session:EnvironmentSession){
   const query=new URLSearchParams({
-    select:"pac_key,pac_type,version,standing,release_state,custody_uri,custodian_subject_type,custodian_subject_key,custody_provider,metadata,updated_at",
+    select:"pac_key,pac_type,registration_protocol,version,standing,release_state,custody_uri,custodian_subject_type,custodian_subject_key,custody_provider,metadata,updated_at",
     envpac_key:"eq."+session.envpacKey,
     custodian_subject_type:"eq.individual",
     custodian_subject_key:"eq."+session.subjectKey,
@@ -63,6 +63,9 @@ async function personalPacs(env:PassageEnv,session:EnvironmentSession){
   })
   const rows=await (await rest(env,"c3_pac?"+query)).json() as Row[]
   const personal=rows.filter(row=>{
+    // The native private ProfilePAC is read and decided through its SRC passage.
+    // Do not route it into legacy Registry metadata review/approval writers.
+    if(session.providerAuthentication&&row.pac_type==="ProfilePAC"&&row.registration_protocol==="src_native_v1")return false
     const metadata=record(row.metadata)
     const custody=record(metadata.custody_model)
     const ownership=record(metadata.ownership_model)

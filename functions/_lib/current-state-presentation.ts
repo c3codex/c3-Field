@@ -45,6 +45,29 @@ export async function resolveCurrentStatePresentation(
     const resolved=row(await response.json())
     const design=row(resolved.projection)
     const backdrop=row(design.backdrop)
+    if(resolved.presentation_class==="shared_system"){
+      const glyphs=row(design.environmental_glyph_composition),media=row(glyphs.backdrop)
+      const hash=(v:unknown)=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v)
+      const key=(v:unknown)=>typeof v==="string"&&/^[a-zA-Z0-9_:-]{1,200}$/.test(v)
+      if(!session.providerAuthentication||resolved.standing!=="ACT"||resolved.authority_effect!=="none"||
+         resolved.envpac_key!==session.envpacKey||resolved.env_key!==session.envKey||
+         resolved.subject_key!==session.subjectKey||resolved.receiver_confirmation!=="authenticated_owner_shared_system"||
+         !key(resolved.webpac_key)||!key(resolved.designpac_key)||!hash(resolved.design_registration_sha256)||
+         !hash(resolved.projection_sha256)||!key(resolved.free_snapshot_key)||
+         glyphs.schema!=="environmental_glyph_composition_v1"||glyphs.surface!=="current_state"||
+         glyphs.environment_key!==resolved.source_env_key||glyphs.webpac_key!==resolved.webpac_key||
+         glyphs.designpac_key!==resolved.designpac_key||glyphs.registration_sha256!==resolved.design_registration_sha256||
+         !key(media.asset_key)||!hash(media.sha256)||media.runtime_uri!=="/api/free-media?asset="+media.asset_key||
+         typeof design.title!=="string"||typeof design.tagline!=="string"||typeof design.line!=="string"||
+         typeof design.field_entry_label!=="string"||design.field_entry!=="https://c3field.online/")return null
+      const names=(value:unknown,allowed:string[])=>Array.isArray(value)?allowed.filter(name=>value.includes(name)):[]
+      return {title:design.title,tagline:design.tagline,line:design.line,
+        backdropUrl:media.runtime_uri+"&scope=owner_current_state",fieldEntryLabel:design.field_entry_label,
+        fieldEntry:design.field_entry,fieldNavigation:names(design.field_navigation,["Connect","Contribute","Create"]),
+        workspaceOverlays:names(design.workspace_overlays,["CURRENT","My PACs","My Sparks","Canopy","Connections"]),
+        inviteConnection:Array.isArray(design.connections_actions)&&design.connections_actions.some(action=>row(action).capability==="invite_connection")}
+    }
+
     if(resolved.standing!=="ACT"||resolved.envpac_key!==session.envpacKey||
        resolved.designpac_key!=="c1me_current_state_connect_app_experience_designpac_v1"||
        backdrop.src_key!==backdropSource||backdrop.sha256!==backdropSha||

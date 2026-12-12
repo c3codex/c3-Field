@@ -6,8 +6,8 @@ export function createNativeProfileController({request=fetch,nonce=()=>crypto.ra
   const response=await request('/api/my-environment-encounter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const result=await response.json();if(!response.ok)throw Error('native_profile_refused');return result;
  }
- async function read(){
-  const result=await call({operation:'profile_read'});
+ async function read(includePictureOriginal=false){
+  const result=await call({operation:'profile_read',...(includePictureOriginal?{payload:{include_picture_original:true}}:{})});
   if(result.authority_created!==false)throw Error('native_profile_context_required');
   if(result.standing==='HLD'&&result.reason==='profile_not_formed')return {baseline:{key:null,sha:null},profile:null};
   if(result.standing!=='ACT'||typeof result.expected_pac_key!=='string'||!/^[a-f0-9]{64}$/.test(result.expected_sha256)||!result.profile)throw Error('native_profile_predecessor_required');
@@ -31,9 +31,17 @@ export function createNativeProfileController({request=fetch,nonce=()=>crypto.ra
   async load(){if(state.pending)throw Error('pending_profile_must_resolve');publish({phase:'loading'});try{return publish({phase:'ready',...await read()});}catch{return publish({phase:'held',baseline:null});}},
   async save(fields){
    if(!['ready','saved'].includes(state.phase)||!state.baseline||state.pending)throw Error('reviewed_profile_baseline_required');
-   if(!fields||typeof fields!=='object'||Array.isArray(fields)||Object.keys(fields).some(k=>!['display_label','about','interests','location_region','open_to'].includes(k)))throw Error('native_profile_fields_required');
+   if(!fields||typeof fields!=='object'||Array.isArray(fields)||Object.keys(fields).some(k=>!['display_label','about','interests','location_region','open_to','picture'].includes(k)))throw Error('native_profile_fields_required');
    const pending={operation:'profile_write',request_id:nonce(),payload:{expected_pac_key:state.baseline.key,expected_sha256:state.baseline.sha,fields:structuredClone(fields)}};
    publish({pending});return commit();
+  },
+  async pictureOriginal(){
+   if(!['ready','saved'].includes(state.phase)||state.pending||!state.baseline)throw Error('saved_profile_required');
+   const current=await read(true);
+   if(current.baseline.key!==state.baseline.key||current.baseline.sha!==state.baseline.sha)throw Error('profile_version_changed');
+   const picture=current.profile?.personalization?.picture;
+   if(!picture?.original?.bytes_base64)throw Error('private_picture_original_unavailable');
+   return picture;
   },
   retry(){if(state.phase!=='uncertain')throw Error('uncertain_profile_required');return commit();}
  };

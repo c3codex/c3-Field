@@ -1,3 +1,5 @@
+import {createNativeInvitationController} from "./native-invitation-controller.mjs"
+import MySparksPanel from "./MySparksPanel"
 import {CurrentStateGlyphPresentation} from "./CurrentStateGlyphPresentation"
 import type {CurrentStatePresentation} from "../../functions/_lib/current-state-presentation"
 import {DnrBackdrop} from "../shared/DnrBackdrop"
@@ -218,6 +220,9 @@ export default function MyEnvironmentEncounter(){
   const [inviteInitiative,setInviteInitiative]=useState("")
   const [inviteNotice,setInviteNotice]=useState("")
   const [inviteCopy,setInviteCopy]=useState("")
+  const [inviteBusy,setInviteBusy]=useState(false)
+  const [invitePending,setInvitePending]=useState(false)
+  const nativeInvite=useRef(createNativeInvitationController())
   const [activePanel,setActivePanel]=useState<string|null>(null)
   const [stashItems,setStashItems]=useState<string[]|null>(null)
   const [stashNotice,setStashNotice]=useState("")
@@ -857,7 +862,17 @@ export default function MyEnvironmentEncounter(){
   }
 
   async function prepareInvite(event:FormEvent){
-    event.preventDefault();setInviteNotice("");setInviteCopy("")
+    event.preventDefault();if(inviteBusy)return;setInviteNotice("")
+    if(data?.provider_authenticated){
+      setInviteBusy(true)
+      try{
+        const result=invitePending?await nativeInvite.current.retry():await nativeInvite.current.prepare(inviteMessage.trim())
+        setInviteCopy(result?.copy_text||"");setInvitePending(false);setInviteNotice(result?"Personal invitation ready to copy. It has not been sent.":"Invitation withdrawn. Earlier evidence is retained.")
+      }catch{setInvitePending(Boolean(nativeInvite.current.snapshot().pending));setInviteNotice("The response is uncertain. Retry the same request before preparing another invitation.")}
+      finally{setInviteBusy(false)}
+      return
+    }
+    setInviteCopy("")
     try{
       const response=await fetch("/api/my-environment-invite",{
         method:"POST",headers:{"content-type":"application/json"},
@@ -867,6 +882,14 @@ export default function MyEnvironmentEncounter(){
       if(!response.ok||!body.ok||!body.public_url||!body.copy_text)throw new Error(body.reason||body.standing||"The invitation could not be prepared.")
       setInviteCopy(body.copy_text);setInviteNotice("Personalized invitation ready to copy.")
     }catch(error){setInviteNotice(error instanceof Error?error.message:"The invitation could not be prepared.")}
+  }
+
+  async function withdrawPreparedInvite(){
+    if(inviteBusy||invitePending)return
+    setInviteBusy(true)
+    try{await nativeInvite.current.withdraw();setInviteCopy("");setInviteNotice("Invitation withdrawn. Earlier evidence is retained.")}
+    catch{setInvitePending(Boolean(nativeInvite.current.snapshot().pending));setInviteCopy("");setInviteNotice("Withdrawal response uncertain. Retry the same request before copying or preparing an invitation.")}
+    finally{setInviteBusy(false)}
   }
 
   async function copyPreparedInvite(){
@@ -1105,6 +1128,7 @@ export default function MyEnvironmentEncounter(){
         </div>
       </section>
     }
+    if(primitive.renderer_key==="c1me.my_sparks")return <MySparksPanel key={primitive.primitive_key}/>
     if(primitive.renderer_key==="c1me.my_pacs"){
       const profile=profileTruth?.profile
       const profileHeld=profileTruth?.projection_standing==="held"
@@ -1447,16 +1471,18 @@ export default function MyEnvironmentEncounter(){
       return <section key={primitive.primitive_key} className="myenv-connections-thread">
         <div className="myenv-thread-heading"><p className="myenv-kicker">CANCOM · RELATIONAL PASSAGE</p><h2>{primitive.display_label}</h2><p>Prepare a personalized invitation from this environment. The connection forms only when the recipient authenticates into their environment.</p></div>
         <form className="myenv-thread-compose" onSubmit={prepareInvite}>
-          <textarea aria-label="Invitation message" rows={3} maxLength={1200} value={inviteMessage} onChange={e=>setInviteMessage(e.target.value)} placeholder="Add a personal invitation message."/>
-          <select aria-label="Initiative context" value={inviteInitiative} onChange={e=>setInviteInitiative(e.target.value)}>
+          {data?.provider_authenticated&&<p>Personal invitation. Initiative invitations use their own qualified scope.</p>}
+          <textarea disabled={inviteBusy||invitePending} aria-label="Invitation message" rows={3} maxLength={1200} value={inviteMessage} onChange={e=>setInviteMessage(e.target.value)} placeholder="Add a personal invitation message."/>
+          <select disabled={data?.provider_authenticated||inviteBusy||invitePending} aria-label="Initiative context" value={inviteInitiative} onChange={e=>setInviteInitiative(e.target.value)}>
             <option value="">No initiative context</option>
             {initiatives.map(initiative=><option key={initiative.initiative_key} value={initiative.initiative_key}>{initiativeLabel(initiative)}</option>)}
           </select>
-          <button type="submit">PREPARE INVITE</button>
+          <button type="submit" disabled={inviteBusy}>{invitePending?"RETRY SAME REQUEST":"PREPARE INVITE"}</button>
         </form>
         {inviteNotice&&<p className="myenv-initiative-notice" role="status">{inviteNotice}</p>}
-        {inviteCopy&&<article className="myenv-initiative-card">
-          <div><span>personalized invite</span><h3>Copy & send</h3><p>The link carries this invitation's opaque provenance into the selected initiative Connect surface.</p></div>
+        {inviteCopy&&!invitePending&&<article className="myenv-initiative-card">
+          {data?.provider_authenticated&&<button disabled={inviteBusy} onClick={()=>void withdrawPreparedInvite()}>Withdraw invitation</button>}
+          <div><span>personalized invite</span><h3>Copy & send</h3><p>{data?.provider_authenticated?"The link carries an opaque invitation reference. It does not grant access or create a connection.":"The link carries this invitation's opaque provenance into the selected initiative Connect surface."}</p></div>
           <textarea aria-label="Prepared invitation" rows={7} readOnly value={inviteCopy} onFocus={event=>event.currentTarget.select()}/>
           <button type="button" onClick={()=>void copyPreparedInvite()}>COPY INVITATION</button>
         </article>}
@@ -1488,7 +1514,7 @@ export default function MyEnvironmentEncounter(){
   const activeStash=Boolean(design&&activePanel==="current-state:stash")
   const inviteComponent=availableComponents.find(component=>component.renderer_key==="c1me.invite_connection")
   const fieldRoutes:Record<string,string>={Connect:"/connect",Contribute:"/contribute",Create:"/create"}
-  const workspaceRenderers:Record<string,string>={"My PACs":"c1me.my_pacs","My Canopy":"c1me.canopy",Connections:"c1me.native_connections"}
+  const workspaceRenderers:Record<string,string>={CURRENT:"c1me.current","My PACs":"c1me.my_pacs","My Sparks":"c1me.my_sparks",Canopy:"c1me.canopy","My Canopy":"c1me.canopy",Connections:"c1me.native_connections"}
   const groupedComponents={
     core:availableComponents.filter(primitive=>componentGroup(primitive)==="core"),
     work:availableComponents.filter(primitive=>componentGroup(primitive)==="work"),

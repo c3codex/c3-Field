@@ -4,14 +4,14 @@ const proofs=new WeakMap();
 const diagnosticCodes=new Set(['08001','08004','08006','08P01','23505','28000','28P01','42501','53300','57014','ECONNRESET','ECONNREFUSED','ETIMEDOUT','ENOTFOUND','ERR_TLS_CERT_ALTNAME_INVALID','SELF_SIGNED_CERT_IN_CHAIN','UNABLE_TO_VERIFY_LEAF_SIGNATURE']);
 function report(code){console.warn('c3_native_owner_failure',JSON.stringify({purpose:'handoff',stage:'owner_route',code:diagnosticCodes.has(code)?code:null}));}
 const reply=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','referrer-policy':'no-referrer'}});
-const readPaths=new Set(['/api/my-environment','/api/my-environment-primitives','/api/my-environment-current','/api/my-environment-profile','/api/my-environment-initiatives','/api/my-environment-calendar','/api/my-environment-canopy','/api/my-environment-connections']);
+const readPaths=new Set(['/api/my-environment','/api/my-environment-primitives','/api/my-environment-current','/api/my-environment-profile','/api/my-environment-pacs','/api/my-environment-initiatives','/api/my-environment-calendar','/api/my-environment-canopy','/api/my-environment-connections']);
 export const providerProofForSession=session=>proofs.get(session);
 export async function providerRpc(env,proof,name,body={}){
  const key=env.SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
  if((env.SUPABASE_URL||env.VITE_SUPABASE_URL||'').replace(/\/$/,'')!==project||!key||!/^[-\w]+\.[-\w]+\.[-\w]+$/.test(proof||'')||proof.length>8192)throw new Error('provider_receiving_required');
  const response=await fetch(project+'/rest/v1/rpc/'+name,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(12000),headers:{apikey:key,authorization:'Bearer '+proof,'content-type':'application/json'},body:JSON.stringify(body)});
  if(!response.ok){let code=null;try{code=(await response.json()).code;}catch{}report(code);throw new Error('native_provider_receiving_refused');}
- const text=await response.text();if(text.length>262144)throw new Error('native_response_bound_required');return JSON.parse(text);
+ const text=await response.text();const responseLimit=name==='c3_current_state_auth_free_v1'||(name==='c3_current_state_auth_operation_v1'&&['sparks','profile_read','profile_write','free'].includes(body.operation))?2_000_000:262144;if(new TextEncoder().encode(text).length>responseLimit)throw new Error('native_response_bound_required');return JSON.parse(text);
 }
 export async function readProviderEnvironmentSession(proof,env){
  if(env.C3_CURRENT_STATE_AUTH_MODE!=='supabase_auth_registry_v1')throw new Error('provider_release_required');
@@ -32,8 +32,9 @@ export async function handleProviderCurrentState(request,env,context,next){
  try{
   if(url.pathname==='/api/my-environment-encounter'&&request.method==='POST'){
    if(request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
-   const raw=await request.clone().text();if(raw.length>32768)return reply({standing:'DNR',reason:'bounded_request_required'},413);
+   const raw=await request.clone().text();if(new TextEncoder().encode(raw).length>1_500_000)return reply({standing:'DNR',reason:'bounded_request_required'},413);
    const first=JSON.parse(raw);
+   if(new TextEncoder().encode(raw).length>32768&&first?.operation!=='profile_write')return reply({standing:'DNR',reason:'bounded_request_required'},413);
    if(first&&['c1_verify','c1_consent','c1_complete'].includes(first.operation)){
     if(env.C3_CURRENT_STATE_AUTH_MODE!=='supabase_auth_registry_v1'||typeof first!=='object'||Array.isArray(first)||Object.keys(first).some(k=>!['operation','request_id','payload'].includes(k))||!first.payload||typeof first.payload!=='object'||Array.isArray(first.payload))return reply({standing:'DNR',reason:'native_first_use_shape_required'},400);
     const p=first.payload;let rpc,args,keys;
@@ -47,10 +48,27 @@ export async function handleProviderCurrentState(request,env,context,next){
    }
   }
   const before=await readProviderEnvironmentSession(proof,env);
+  if(url.pathname==='/api/my-environment-sparks'){
+   let payload;
+   if(request.method==='GET'){
+    if([...url.searchParams.keys()].some(k=>!['spark','version'].includes(k))||url.searchParams.getAll('spark').length>1||url.searchParams.getAll('version').length>1)return reply({ok:false,standing:'invalid_sparks_query'},400);
+    const spark=url.searchParams.get('spark'),version=url.searchParams.get('version');
+    if(version&&(!spark||!Number.isSafeInteger(Number(version))||Number(version)<1))return reply({ok:false,standing:'invalid_spark_version'},400);
+    payload={action:spark?'open':'list',spark_key:spark,version:version?Number(version):null};
+   }else if(request.method==='POST'){
+    if(request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({ok:false,standing:'same_origin_owner_post_required'},403);
+    const raw=await request.text();if(new TextEncoder().encode(raw).length>1_500_000)return reply({ok:false,standing:'source_too_large'},413);
+    payload=JSON.parse(raw);
+    if(!payload||typeof payload!=='object'||Array.isArray(payload)||!['save','export'].includes(payload.action)||Object.keys(payload).some(k=>!['action','spark_key','expected_version','source','version'].includes(k)))return reply({ok:false,standing:'invalid_private_sparks_request'},400);
+   }else return reply({ok:false,standing:'method_not_allowed'},405);
+   const value=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:'sparks',body:{operation:'sparks',payload}});
+   return reply(value,value.ok===true?200:409);
+  }
   if(url.pathname==='/api/my-environment-encounter'){
    if(request.method!=='POST'||request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
-   const text=await request.text();if(text.length>32768)return reply({standing:'DNR',reason:'bounded_request_required'},413);
-   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
+   const text=await request.text();const largePrivateProfile=new TextEncoder().encode(text).length>32768;if(new TextEncoder().encode(text).length>1_500_000)return reply({standing:'DNR',reason:'bounded_request_required'},413);
+   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','profile_decision','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
+   if(largePrivateProfile&&body.operation!=='profile_write')return reply({standing:'DNR',reason:'bounded_request_required'},413);
    try{
     const result=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:body.operation,body});
     return reply(result,200);

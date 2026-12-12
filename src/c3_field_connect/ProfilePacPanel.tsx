@@ -1,5 +1,7 @@
+import NativeProfileDecisionPanel from "./NativeProfileDecisionPanel"
 import {createNativeProfileController} from "./native-profile-controller.mjs"
-import ProfileCard from "./ProfileCard"
+import ProfilePictureEditor from "./ProfilePictureEditor"
+import type {ProfilePicture} from "./profile-picture"
 import {FormEvent,useEffect,useMemo,useState} from "react"
 
 export type ProfileQuestion={
@@ -20,6 +22,7 @@ export type ProfileShape={
   interests?:string|null
   open_to?:string[]
   location_region?:string|null
+  picture?:ProfilePicture|null
 }
 
 type Props={
@@ -45,12 +48,16 @@ export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loade
   const [values,setValues]=useState<Record<string,string|string[]>>({})
   const [notice,setNotice]=useState("")
   const [busy,setBusy]=useState(false)
+  const [pictureDraft,setPictureDraft]=useState<ProfilePicture|null|undefined>(undefined)
+  const [pictureEditing,setPictureEditing]=useState(false)
+  const [decisionBlocked,setDecisionBlocked]=useState(false)
   const [nativeState,setNativeState]=useState<any>({phase:'idle'})
   const native=useMemo(()=>createNativeProfileController({onState:setNativeState}),[])
   useEffect(()=>{if(nativeSrc)void native.load()},[native,nativeSrc])
   useEffect(()=>{
     if(!nativeSrc||!nativeState.profile)return
     const profile=nativeState.profile,personalization=profile.personalization||{}
+    setPictureDraft(undefined);setPictureEditing(false)
     setValues({display_label:profile.display_label||'',visibility_scope:'private',about:personalization.about||'',interests:personalization.interests||'',location_region:personalization.location_region||'',open_to:personalization.open_to||[]})
   },[nativeSrc,nativeState.profile])
 
@@ -61,7 +68,10 @@ export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loade
     setValues(next)
   },[contract,initialProfile,nativeSrc])
 
-  const ready=(nativeSrc?["ready","saved"].includes(nativeState.phase):loaded&&!held)&&questions.length>0
+  const profileReady=(nativeSrc?["ready","saved"].includes(nativeState.phase):loaded&&!held)&&questions.length>0
+  const ready=profileReady&&!pictureEditing&&!decisionBlocked
+  const savedPicture=nativeState.profile?.personalization?.picture as ProfilePicture|null|undefined
+  const pictureContext=String(nativeState.baseline?.key||'unformed')
   const preview=useMemo(()=>({
     display_label:String(values.display_label??initialProfile?.display_label??""),
     visibility_scope:nativeSrc?"private":String(values.visibility_scope??initialProfile?.visibility_scope??"private"),
@@ -78,7 +88,7 @@ export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loade
     if(nativeSrc){
       try{
         const {visibility_scope,...fields}=preview
-        const result=await native.save(fields)
+        const result=await native.save({...fields,...(pictureDraft!==undefined?{picture:pictureDraft}:{})})
         if(result.phase==='saved'){setNotice('Private ProfilePAC saved.');onSaved?.({display_label:result.profile.display_label,visibility_scope:'private',...result.profile.personalization})}
         else setNotice('The response is uncertain. Retry the same request before making another revision.')
       }finally{setBusy(false)}
@@ -147,15 +157,10 @@ export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loade
           <input disabled={nativeSrc&&(busy||nativeState.phase==='uncertain')} aria-label={question.label} type="text" required={question.required} maxLength={question.max_length} placeholder={question.placeholder} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}/>
         </label>
       })}
+      {nativeSrc&&<ProfilePictureEditor value={pictureDraft===undefined?savedPicture:pictureDraft} contextKey={pictureContext} disabled={busy||!profileReady} onChange={setPictureDraft} onEditing={setPictureEditing} loadOriginal={()=>native.pictureOriginal()}/>}
       <button type="submit" disabled={busy||!ready||!String(values.display_label||"").trim()}>{busy?"SAVING…":initialProfile?"SAVE PROFILE-PAC":"COMPLETE PROFILE-PAC"}</button>
     </form>
-    {nativeSrc&&nativeState.profile&&nativeState.baseline&&["ready","saved"].includes(nativeState.phase)&&<details className="myenv-pac-review-preview">
-      <summary>Preview saved ProfilePAC</summary>
-      <p>Proposed Connect Canopy card. Only you can see this preview; it does not share your profile.</p>
-      <ProfileCard profile={{...nativeState.profile.personalization,display_label:nativeState.profile.display_label}} visibilityLabel="Private preview"/>
-      <p>Saved version: <code>{nativeState.baseline.key}</code> · <code>{nativeState.baseline.sha.slice(0,16)}…</code></p>
-      <p>Save changes before previewing a revised version.</p>
-    </details>}
+    {nativeSrc&&nativeState.profile&&nativeState.baseline&&["ready","saved"].includes(nativeState.phase)&&<NativeProfileDecisionPanel key={nativeState.baseline.key} baseline={nativeState.baseline} picture={savedPicture} onBlocked={setDecisionBlocked} onRefresh={()=>void native.load()}/>}
     {nativeSrc&&nativeState.phase==='uncertain'&&<button type="button" disabled={busy} onClick={()=>void retryNativeSave()}>Retry same save</button>}
     {nativeSrc&&nativeState.phase==='held'&&<p role="status">The native private profile could not be resolved.</p>}
     {notice&&<p className="myenv-initiative-notice" role="status">{notice}</p>}
