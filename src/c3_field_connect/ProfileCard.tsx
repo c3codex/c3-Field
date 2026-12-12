@@ -1,0 +1,27 @@
+export type ProfileCardContent={
+  display_label:string
+  about?:string|null
+  interests?:string|null
+  location_region?:string|null
+  open_to?:string[]
+}
+
+// Shared presentation only. Rendering a card creates no sharing authority.
+export default function ProfileCard({profile,visibilityLabel}:{profile:ProfileCardContent;visibilityLabel?:string}){
+  return <div className="myenv-profile-review-card">
+    <div className="myenv-profile-review-head">
+      <div>
+        <p className="myenv-kicker">PROFILE</p>
+        <h3>{profile.display_label}</h3>
+        {profile.location_region&&<p>{profile.location_region}</p>}
+      </div>
+      {visibilityLabel&&<span className="myenv-profile-review-visibility">{visibilityLabel}</span>}
+    </div>
+    {profile.about&&<section><h4>About</h4><p>{profile.about}</p></section>}
+    {profile.interests&&<section><h4>Interests</h4><p>{profile.interests}</p></section>}
+    {!!profile.open_to?.length&&<section>
+      <h4>Open to</h4>
+      <div className="myenv-profile-review-tags">{profile.open_to.map(item=><span key={item}>{item}</span>)}</div>
+    </section>}
+  </div>
+}

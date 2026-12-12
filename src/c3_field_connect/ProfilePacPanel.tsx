@@ -1,4 +1,5 @@
 import {createNativeProfileController} from "./native-profile-controller.mjs"
+import ProfileCard from "./ProfileCard"
 import {FormEvent,useEffect,useMemo,useState} from "react"
 
 export type ProfileQuestion={
@@ -148,6 +149,13 @@ export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loade
       })}
       <button type="submit" disabled={busy||!ready||!String(values.display_label||"").trim()}>{busy?"SAVING…":initialProfile?"SAVE PROFILE-PAC":"COMPLETE PROFILE-PAC"}</button>
     </form>
+    {nativeSrc&&nativeState.profile&&nativeState.baseline&&["ready","saved"].includes(nativeState.phase)&&<details className="myenv-pac-review-preview">
+      <summary>Preview saved ProfilePAC</summary>
+      <p>Proposed Connect Canopy card. Only you can see this preview; it does not share your profile.</p>
+      <ProfileCard profile={{...nativeState.profile.personalization,display_label:nativeState.profile.display_label}} visibilityLabel="Private preview"/>
+      <p>Saved version: <code>{nativeState.baseline.key}</code> · <code>{nativeState.baseline.sha.slice(0,16)}…</code></p>
+      <p>Save changes before previewing a revised version.</p>
+    </details>}
     {nativeSrc&&nativeState.phase==='uncertain'&&<button type="button" disabled={busy} onClick={()=>void retryNativeSave()}>Retry same save</button>}
     {nativeSrc&&nativeState.phase==='held'&&<p role="status">The native private profile could not be resolved.</p>}
     {notice&&<p className="myenv-initiative-notice" role="status">{notice}</p>}

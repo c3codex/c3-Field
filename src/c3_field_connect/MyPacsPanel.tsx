@@ -1,5 +1,6 @@
 import {useEffect,useState,type FormEvent} from "react"
 import ProfilePacPanel,{type ProfileContract,type ProfileShape} from "./ProfilePacPanel"
+import ProfileCard from "./ProfileCard"
 import {PacSnapshotSurface,type PacSnapshot} from "./RegisteredPacSurface"
 
 type ReviewState={
@@ -95,32 +96,9 @@ function ReviewPreview({pac}:{pac:PersonalPac}){
       <p className="myenv-kicker">PRIVATE REVIEW CANDIDATE</p>
       <h3>{title}</h3>
       {subtitle&&<p>{subtitle}</p>}
-      <p>This is the human-facing state tied to snapshot <code>{pac.review.snapshot_hash.slice(0,16)}…</code>. Approval binds to this exact snapshot.</p>
+      <p>This is the human-facing state tied to snapshot <code>{pac.review.snapshot_hash.slice(0,16)}â€¦</code>. Approval binds to this exact snapshot.</p>
     </div>
-    {isProfile&&<div className="myenv-profile-review-card">
-      <div className="myenv-profile-review-head">
-        <div>
-          <p className="myenv-kicker">PROFILE</p>
-          <h3>{title}</h3>
-          {location&&<p>{location}</p>}
-        </div>
-        {profile.visibility_scope&&<span className="myenv-profile-review-visibility">{text(profile.visibility_scope)}</span>}
-      </div>
-      {about&&<section>
-        <h4>About</h4>
-        <p>{about}</p>
-      </section>}
-      {interests&&<section>
-        <h4>Interests</h4>
-        <p>{interests}</p>
-      </section>}
-      {openTo.length>0&&<section>
-        <h4>Open to</h4>
-        <div className="myenv-profile-review-tags">
-          {openTo.map(item=><span key={item}>{item}</span>)}
-        </div>
-      </section>}
-    </div>}
+    {isProfile&&<ProfileCard profile={{display_label:title,about,interests,location_region:location,open_to:openTo}} visibilityLabel={text(profile.visibility_scope)}/>}
     {isWebPac&&<div className="myenv-native-pac-review">
       <PacSnapshotSurface
         snapshot={payload as unknown as PacSnapshot}
@@ -306,16 +284,16 @@ export default function MyPacsPanel({
     const approvalReady=pac.review.current
     return <>
       <div className="myenv-pac-status">
-        <span>Review · {pac.review.current?"current":pac.review.standing.toLowerCase()}</span>
-        <span>Approval · {pac.approval.current?"current":pac.approval.standing.toLowerCase()}</span>
-        <span>Distribution · {pac.distribution.standing.replace(/_/g," ").toLowerCase()}</span>
+        <span>Review Â· {pac.review.current?"current":pac.review.standing.toLowerCase()}</span>
+        <span>Approval Â· {pac.approval.current?"current":pac.approval.standing.toLowerCase()}</span>
+        <span>Distribution Â· {pac.distribution.standing.replace(/_/g," ").toLowerCase()}</span>
       </div>
       <div className="myenv-chazz-compose-actions">
         {showPreviewToggle&&<button type="button" onClick={()=>setPreviewPac(previewOpen?"":pac.pac_key)}>
           {previewOpen?"CLOSE PREVIEW":"PREVIEW / REVIEW"}
         </button>}
         {previewOpen&&<button type="button" disabled={busy===pac.pac_key} onClick={()=>void reviewSnapshot(pac,"REVIEWED")}>
-          {busy===pac.pac_key?"RESOLVING…":"I REVIEWED THIS VERSION"}
+          {busy===pac.pac_key?"RESOLVINGâ€¦":"I REVIEWED THIS VERSION"}
         </button>}
         {previewOpen&&<button type="button" disabled={busy===pac.pac_key} onClick={()=>void reviewSnapshot(pac,"HLD")}>HOLD AT REVIEW</button>}
       </div>
@@ -326,7 +304,7 @@ export default function MyPacsPanel({
           disabled={busy===pac.pac_key||!approvalReady}
           onClick={()=>void disposition(pac.pac_key,"APPROVED")}
         >
-          {busy===pac.pac_key?"RESOLVING…":"APPROVE REVIEWED VERSION"}
+          {busy===pac.pac_key?"RESOLVINGâ€¦":"APPROVE REVIEWED VERSION"}
         </button>
         <button type="button" disabled={busy===pac.pac_key} onClick={()=>void disposition(pac.pac_key,"HLD")}>HOLD PAC</button>
       </div>
@@ -344,12 +322,12 @@ export default function MyPacsPanel({
       <p>Review the exact candidate before approval. Approval binds to the reviewed snapshot. Encounter use, discoverability, projection, and wider distribution remain separate decisions.</p>
     </div>
 
-    {!loaded&&<p className="myenv-runtime-warning">{notice||"Resolving personal PAC custody…"}</p>}
+    {!loaded&&<p className="myenv-runtime-warning">{notice||"Resolving personal PAC custodyâ€¦"}</p>}
     {loaded&&pacs.length===0&&<p className="myenv-relations-empty">No personally custodied PACs are currently resolved.</p>}
 
     {profilePac&&<section className="myenv-profile-pac-nested">
       <div className="myenv-thread-heading">
-        <p className="myenv-kicker">MY PACS · PROFILEPAC</p>
+        <p className="myenv-kicker">MY PACS Â· PROFILEPAC</p>
         <h3>{profilePac.title}</h3>
         <p>ProfilePAC is part of your personal PAC custody. It remains subject-owned and owner-editable; it does not create standing, authority, membership, or initiative relations.</p>
       </div>
@@ -375,8 +353,8 @@ export default function MyPacsPanel({
       />
       {reviewControls(profilePac)}
       <div className="myenv-pac-status">
-        <span>Encounter · {profilePac.encounter_projection.standing.toLowerCase()}</span>
-        {profilePac.encounter_projection.authorized_by_owner&&<span>Surface · {profilePac.encounter_projection.presentation_scope==="c3field_plus_canopy"?"c3 Field + Canopy":"c3 Field"}</span>}
+        <span>Encounter Â· {profilePac.encounter_projection.standing.toLowerCase()}</span>
+        {profilePac.encounter_projection.authorized_by_owner&&<span>Surface Â· {profilePac.encounter_projection.presentation_scope==="c3field_plus_canopy"?"c3 Field + Canopy":"c3 Field"}</span>}
       </div>
       {profilePac.approval.current&&!profilePac.encounter_projection.authorized_by_owner&&<div className="myenv-chazz-compose-actions">
         <button type="button" disabled={busy===profilePac.pac_key} onClick={()=>void encounterProjection(profilePac.pac_key,"AUTHORIZE","c3field_only")}>USE ON C3 FIELD</button>
@@ -397,7 +375,7 @@ export default function MyPacsPanel({
         return <section className="myenv-personal-pac-card" key={pac.pac_key}>
           <div className="myenv-personal-pac-card-head">
             <div>
-              <p className="myenv-kicker">MY PACS · {pac.pac_type}</p>
+              <p className="myenv-kicker">MY PACS Â· {pac.pac_type}</p>
               <h3>{pac.title}</h3>
               {pac.subtitle&&<p>{pac.subtitle}</p>}
             </div>
@@ -409,11 +387,11 @@ export default function MyPacsPanel({
               {previewOpen?"CLOSE PREVIEW":"PREVIEW / REVIEW"}
             </button>
           </div>
-          <p><strong>Custody:</strong> personal · {pac.custody_provider||"c3 Field"}</p>
+          <p><strong>Custody:</strong> personal Â· {pac.custody_provider||"c3 Field"}</p>
           {reviewControls(pac,false)}
           <div className="myenv-pac-status">
-            <span>Encounter · {pac.encounter_projection.standing.toLowerCase()}</span>
-            {pac.encounter_projection.authorized_by_owner&&<span>Surface · {pac.encounter_projection.presentation_scope==="c3field_plus_canopy"?"c3 Field + Canopy":"c3 Field only"}</span>}
+            <span>Encounter Â· {pac.encounter_projection.standing.toLowerCase()}</span>
+            {pac.encounter_projection.authorized_by_owner&&<span>Surface Â· {pac.encounter_projection.presentation_scope==="c3field_plus_canopy"?"c3 Field + Canopy":"c3 Field only"}</span>}
           </div>
           {pac.approval.current&&!pac.encounter_projection.authorized_by_owner&&<div className="myenv-chazz-compose-actions">
             <button type="button" disabled={busy===pac.pac_key} onClick={()=>void encounterProjection(pac.pac_key,"AUTHORIZE","c3field_only")}>USE ON C3 FIELD</button>
