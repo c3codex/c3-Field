@@ -1,3 +1,4 @@
+import {CurrentStateGlyphPresentation} from "./CurrentStateGlyphPresentation"
 import type {CurrentStatePresentation} from "../../functions/_lib/current-state-presentation"
 import {DnrBackdrop} from "../shared/DnrBackdrop"
 import {FormEvent,useEffect,useRef,useState} from "react"
@@ -18,6 +19,8 @@ import {
 
 type EnvPayload={
   authenticated:boolean
+  provider_authenticated?:boolean
+  current_state_glyph_presentation?:Parameters<typeof CurrentStateGlyphPresentation>[0]["evidence"]
   current_state_presentation?:CurrentStatePresentation|null
   standing:string
   owner?:{display_name:string|null}
@@ -209,6 +212,7 @@ export default function MyEnvironmentEncounter(){
   const [canopyNotice,setCanopyNotice]=useState("")
 
   const [profilePresentationAsset,setProfilePresentationAsset]=useState("")
+  const [profileNotice,setProfileNotice]=useState("")
 
   const [inviteMessage,setInviteMessage]=useState("")
   const [inviteInitiative,setInviteInitiative]=useState("")
@@ -670,7 +674,7 @@ export default function MyEnvironmentEncounter(){
         setProfileLoaded(true)
         setProfilePresentationAsset(body.presentation?.opening_visual_asset_key||"")
         document.title=body.owner?.display_name?body.owner.display_name+" | My Environment | c3 Community Partners":"My Environment | c3 Community Partners"
-        setState(claim?"intro":"ready")
+        setState(claim&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches?"intro":"ready")
         void hydrateSecondary()
       }catch{
         if(active){setMessage("Your environment link is unavailable or has expired.");setState("held")}
@@ -1106,6 +1110,7 @@ export default function MyEnvironmentEncounter(){
       const profileHeld=profileTruth?.projection_standing==="held"
       return <MyPacsPanel
         key={primitive.primitive_key}
+        nativeSrc={data?.provider_authenticated===true}
         initialProfile={profile||null}
         profileContract={profileContract}
         profileLoaded={profileLoaded}
@@ -1465,7 +1470,7 @@ export default function MyEnvironmentEncounter(){
     return <main className="myenv-shell myenv-held"><section><p className="myenv-kicker">c3 Community Partners</p><h1>My Environment</h1><p>{message}</p></section></main>
   }
   if(state==="intro"){
-    return <main className="myenv-shell myenv-arrival" aria-label="Entering your environment"><video className="myenv-arrival-video" src={ARRIVAL_VIDEO} autoPlay muted playsInline preload="auto" onEnded={()=>setState("ready")} onError={()=>setState("ready")}/></main>
+    return <main className="myenv-shell myenv-arrival" aria-label="Entering your environment"><video className="myenv-arrival-video" src={ARRIVAL_VIDEO} autoPlay muted playsInline preload="auto" onEnded={()=>setState("ready")} onError={()=>setState("ready")}/><button type="button" className="myenv-skip" onClick={()=>setState("ready")}>Skip introduction</button></main>
   }
 
   const has47pct=initiatives.some(initiative=>initiative.initiative_key==="47pct")
@@ -1499,6 +1504,7 @@ export default function MyEnvironmentEncounter(){
   return <main className="myenv-shell myenv-environment" aria-label="My Environment" data-runtime-contract={runtimeComponentContract}>
     {backdrop&&<img className="myenv-backdrop" src={backdrop} alt="" aria-hidden="true"/>}
     <CurrentConstellation tokens={currentTokens}/>
+    <CurrentStateGlyphPresentation evidence={data.current_state_glyph_presentation} envKey={data.environment.env_key} envpacKey={data.envpac.envpac_key} overlays={availableComponents.map(c=>c.renderer_key)} onOverlay={key=>{const component=availableComponents.find(c=>c.renderer_key===key);if(component)setActivePanel("primitive:"+component.primitive_key)}}/>
     <div className="myenv-environment-wash" aria-hidden="true"/>
     {design?<header className="current-state-heading">
       <h1>{design.title}</h1>
@@ -1526,6 +1532,7 @@ export default function MyEnvironmentEncounter(){
     </nav>}
 
     {runtimeNotice&&<p className="myenv-runtime-notice" role="status">{runtimeNotice}</p>}
+    {profileNotice&&<p className="myenv-runtime-notice" role="status">{profileNotice}</p>}
     {initiatives.some(initiative=>initiative.initiative_key==="47pct")&&<aside className="myenv-runtime-notice myenv-eternal-flame" aria-label="Eternal Flame memorial"><EternalFlame compact /></aside>}
 
     <button

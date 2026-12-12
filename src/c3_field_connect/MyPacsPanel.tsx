@@ -44,6 +44,7 @@ type Payload={
   reason?:string
 }
 type Props={
+  nativeSrc?:boolean
   initialProfile?:ProfileShape|null
   profileContract?:ProfileContract|null
   profileLoaded:boolean
@@ -143,7 +144,7 @@ function ReviewPreview({pac}:{pac:PersonalPac}){
 }
 
 export default function MyPacsPanel({
-  initialProfile,profileContract,profileLoaded,profileHeld,onProfileSaved,
+  nativeSrc,initialProfile,profileContract,profileLoaded,profileHeld,onProfileSaved,
   presentation,presentationAsset,onPresentationAssetChange,onSavePresentation
 }:Props){
   const [pacs,setPacs]=useState<PersonalPac[]>([])
@@ -365,7 +366,7 @@ export default function MyPacsPanel({
         <p>Current visual: {presentation.opening_visual_asset_key}</p>
         <button type="submit" disabled={!presentation.owner_changeable||!presentationAsset.trim()}>SAVE PRESENTATION</button>
       </form>}
-      <ProfilePacPanel
+      <ProfilePacPanel nativeSrc={nativeSrc}
         initialProfile={initialProfile||null}
         contract={profileContract}
         loaded={profileLoaded}

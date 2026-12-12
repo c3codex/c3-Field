@@ -1,4 +1,5 @@
 import type {PassageEnv} from "./c1-passage"
+import {providerPresentationRpc} from "./provider-current-state.mjs"
 import type {EnvironmentSession} from "./env-session"
 
 const backdropSource="current_state_backdrop_src_v1"
@@ -25,12 +26,14 @@ export async function resolveCurrentStatePresentation(
   session:EnvironmentSession,
   env:PassageEnv,
 ):Promise<CurrentStatePresentation|null>{
-  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY) return null
+  if(!env.SUPABASE_URL||(!session.providerAuthentication&&!env.SUPABASE_SERVICE_ROLE_KEY)) return null
   try {
     const origin=new URL(env.SUPABASE_URL)
     const token=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session.token))
     const digest=Array.from(new Uint8Array(token),byte=>byte.toString(16).padStart(2,"0")).join("")
-    const response=await fetch(new URL("/rest/v1/rpc/free_resolve_my_env_current_state_v1",origin),{
+    const response=session.providerAuthentication
+      ? Response.json(await providerPresentationRpc(session,env))
+      : await fetch(new URL("/rest/v1/rpc/free_resolve_my_env_current_state_v1",origin),{
       method:"POST",redirect:"manual",signal:AbortSignal.timeout(4000),
       headers:{
         apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,

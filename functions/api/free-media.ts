@@ -386,6 +386,10 @@ function addPacProof(response:Response,pacKey:string,binding:RegistryRow){
 
 export const onRequestGet:PagesFunction<FreeMediaEnv>=async({request,env})=>{
   try{
+    if(new URL(request.url).searchParams.get("scope")==="owner_current_state"){
+      const {serveOwnerFreeMedia}=await import("../_lib/owner-glyph-media.mjs")
+      return serveOwnerFreeMedia(request,env)
+    }
     const assetKey=new URL(request.url).searchParams.get("asset")||""
     if(!assetKey) return json({standing:"free_media_asset_required"},400)
 

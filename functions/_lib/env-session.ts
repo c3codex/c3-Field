@@ -8,6 +8,8 @@ export type EnvironmentSession={
   subjectType:string
   subjectKey:string
   expiresAt:string
+  providerAuthentication?:boolean
+  authorizationContextRef?:string
   migratedFromClaim?:boolean
 }
 
@@ -105,6 +107,10 @@ export async function createEnvironmentSession(claim:OwnerClaim,env:PassageEnv,s
   return {token,envKey:claim.envKey,envpacKey:claim.envpacKey,subjectType:String(grant.subject_type||"individual"),subjectKey:claim.relationshipKey,expiresAt}
 }
 export async function resolveEnvironmentSession(token:string,env:PassageEnv):Promise<EnvironmentSession>{
+  if(token.split(".").length===3){
+    const {readProviderEnvironmentSession}=await import("./provider-current-state.mjs")
+    return readProviderEnvironmentSession(token,env)
+  }
   if(!/^[a-f0-9]{64}$/.test(token)) throw new Error("session_shape")
   if((env as PassageEnv & {C3_NATIVE_OWNER_SIGNIN?:string}).C3_NATIVE_OWNER_SIGNIN==="enabled"){
     try{

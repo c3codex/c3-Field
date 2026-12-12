@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react"
 import { isC3OpsHost } from "../c3ops/c3OpsRoutes"
 const C2EnvironmentDoor = lazy(() => import("../c3_field_contribution/C2EnvironmentDoor"))
 const MyEnvironmentEncounter = lazy(() => import("../c3_field_connect/MyEnvironmentEncounter"))
+const CurrentStateAuthMount = lazy(() => import("../c3_field_connect/CurrentStateAuthMount"))
 const C3PublicDocumentPage = lazy(() => import("../c3_field_connect/C3PublicDocumentPage"))
 const LivingCircuitEncounter = lazy(() => import("../c3_field_connect/LivingCircuitEncounter"))
 const RegisteredPublicationProjectionDoor = lazy(() => import("../c3_field_connect/RegisteredPublicationProjectionDoor"))
@@ -543,8 +544,8 @@ export default function App() {
 
   if (isC3PersonalHost) {
     const personalPath = normalizePathname(window.location.pathname)
-    if (personalPath === "/" || personalPath === "/my-environment")
-      return <Suspense fallback={<p>Opening your environment…</p>}><MyEnvironmentEncounter /></Suspense>
+    if (personalPath === "/" || personalPath === "/my-environment" || personalPath === "/account/recovery")
+      return <Suspense fallback={<p>Opening your environment…</p>}><CurrentStateAuthMount /></Suspense>
     if (personalPath === "/c2")
       return <Suspense fallback={<p>Loading environment…</p>}><C2EnvironmentDoor /></Suspense>
     return <HeldUnknownC3FieldRoute pathname={personalPath} />

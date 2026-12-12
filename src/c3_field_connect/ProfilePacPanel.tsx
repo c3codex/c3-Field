@@ -1,3 +1,4 @@
+import {createNativeProfileController} from "./native-profile-controller.mjs"
 import {FormEvent,useEffect,useMemo,useState} from "react"
 
 export type ProfileQuestion={
@@ -21,6 +22,7 @@ export type ProfileShape={
 }
 
 type Props={
+  nativeSrc?:boolean
   initialProfile?:ProfileShape|null
   contract?:ProfileContract|null
   loaded:boolean
@@ -37,32 +39,50 @@ function defaultValue(question:ProfileQuestion,profile?:ProfileShape|null):strin
   return question.default||""
 }
 
-export default function ProfilePacPanel({initialProfile,contract,loaded,held,onSaved}:Props){
+export default function ProfilePacPanel({nativeSrc,initialProfile,contract,loaded,held,onSaved}:Props){
   const questions=contract?.questions||[]
   const [values,setValues]=useState<Record<string,string|string[]>>({})
   const [notice,setNotice]=useState("")
   const [busy,setBusy]=useState(false)
+  const [nativeState,setNativeState]=useState<any>({phase:'idle'})
+  const native=useMemo(()=>createNativeProfileController({onState:setNativeState}),[])
+  useEffect(()=>{if(nativeSrc)void native.load()},[native,nativeSrc])
+  useEffect(()=>{
+    if(!nativeSrc||!nativeState.profile)return
+    const profile=nativeState.profile,personalization=profile.personalization||{}
+    setValues({display_label:profile.display_label||'',visibility_scope:'private',about:personalization.about||'',interests:personalization.interests||'',location_region:personalization.location_region||'',open_to:personalization.open_to||[]})
+  },[nativeSrc,nativeState.profile])
 
   useEffect(()=>{
+    if(nativeSrc)return
     const next:Record<string,string|string[]>={}
     for(const question of questions) next[keyOf(question)]=defaultValue(question,initialProfile)
     setValues(next)
-  },[contract,initialProfile])
+  },[contract,initialProfile,nativeSrc])
 
-  const ready=loaded&&!held&&questions.length>0
+  const ready=(nativeSrc?["ready","saved"].includes(nativeState.phase):loaded&&!held)&&questions.length>0
   const preview=useMemo(()=>({
-    display_label:String(values.display_label||initialProfile?.display_label||""),
-    visibility_scope:String(values.visibility_scope||initialProfile?.visibility_scope||"private"),
-    about:String(values.about||initialProfile?.about||""),
-    interests:String(values.interests||initialProfile?.interests||""),
+    display_label:String(values.display_label??initialProfile?.display_label??""),
+    visibility_scope:nativeSrc?"private":String(values.visibility_scope??initialProfile?.visibility_scope??"private"),
+    about:String(values.about??initialProfile?.about??""),
+    interests:String(values.interests??initialProfile?.interests??""),
     open_to:Array.isArray(values.open_to)?values.open_to:(initialProfile?.open_to||[]),
-    location_region:String(values.location_region||initialProfile?.location_region||"")
-  }),[values,initialProfile])
+    location_region:String(values.location_region??initialProfile?.location_region??"")
+  }),[values,initialProfile,nativeSrc])
 
   async function save(event:FormEvent){
     event.preventDefault()
     if(!ready||busy)return
     setBusy(true);setNotice("")
+    if(nativeSrc){
+      try{
+        const {visibility_scope,...fields}=preview
+        const result=await native.save(fields)
+        if(result.phase==='saved'){setNotice('Private ProfilePAC saved.');onSaved?.({display_label:result.profile.display_label,visibility_scope:'private',...result.profile.personalization})}
+        else setNotice('The response is uncertain. Retry the same request before making another revision.')
+      }finally{setBusy(false)}
+      return
+    }
     try{
       const response=await fetch("/api/my-environment-profile",{
         method:"POST",headers:{"content-type":"application/json"},
@@ -77,12 +97,21 @@ export default function ProfilePacPanel({initialProfile,contract,loaded,held,onS
     }finally{setBusy(false)}
   }
 
-  if(!loaded)return <p className="myenv-runtime-warning">Profile-PAC state could not be resolved from this EnvPAC.</p>
-  if(held)return <p className="myenv-runtime-warning">Profile-PAC is held inside this EnvPAC.</p>
+  async function retryNativeSave(){
+    setBusy(true)
+    try{
+      const result=await native.retry()
+      setNotice(result.phase==='saved'?'Private ProfilePAC saved.':'The response remains uncertain.')
+      if(result.phase==='saved')onSaved?.({display_label:result.profile.display_label,visibility_scope:'private',...result.profile.personalization})
+    }finally{setBusy(false)}
+  }
+
+  if(!nativeSrc&&!loaded)return <p className="myenv-runtime-warning">Profile-PAC state could not be resolved from this EnvPAC.</p>
+  if(!nativeSrc&&held)return <p className="myenv-runtime-warning">Profile-PAC is held inside this EnvPAC.</p>
   if(!contract||questions.length===0)return <p className="myenv-runtime-warning">Profile-PAC intake contract is unavailable.</p>
 
   return <>
-    {initialProfile&&<article className="myenv-initiative-card"><div>
+    {!nativeSrc&&initialProfile&&<article className="myenv-initiative-card"><div>
       <span>{initialProfile.visibility_scope}</span>
       <h3>{initialProfile.display_label}</h3>
       {initialProfile.about&&<p>{initialProfile.about}</p>}
@@ -90,34 +119,37 @@ export default function ProfilePacPanel({initialProfile,contract,loaded,held,onS
       {initialProfile.location_region&&<p>{initialProfile.location_region}</p>}
     </div></article>}
     <form className="myenv-thread-compose" onSubmit={save}>
-      {questions.map(question=>{
+      {nativeSrc&&<p>Profile content is private. A projection decision is separate from saving.</p>}
+      {questions.filter(question=>!nativeSrc||keyOf(question)!=='visibility_scope').map(question=>{
         const key=keyOf(question)
         const value=values[key]??(question.input==="multiselect"?[]:"")
         if(question.input==="select")return <label key={question.key}>{question.label}
-          <select aria-label={question.label} required={question.required} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}>
+          <select disabled={nativeSrc&&(busy||nativeState.phase==='uncertain')} aria-label={question.label} required={question.required} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}>
             {(question.options||[]).map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         if(question.input==="textarea")return <label key={question.key}>{question.label}
-          <textarea aria-label={question.label} rows={4} required={question.required} maxLength={question.max_length} placeholder={question.placeholder} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}/>
+          <textarea disabled={nativeSrc&&(busy||nativeState.phase==='uncertain')} aria-label={question.label} rows={4} required={question.required} maxLength={question.max_length} placeholder={question.placeholder} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}/>
         </label>
         if(question.input==="multiselect"){
           const selected=Array.isArray(value)?value:[]
           return <fieldset key={question.key}><legend>{question.label}</legend>
             <div className="myenv-profile-options">
               {(question.options||[]).map(option=><label key={option.value}>
-                <input type="checkbox" checked={selected.includes(option.value)} onChange={e=>setValues(current=>({...current,[key]:e.target.checked?[...selected,option.value]:selected.filter(item=>item!==option.value)}))}/>
+                <input type="checkbox" disabled={nativeSrc&&(busy||nativeState.phase==='uncertain')} checked={selected.includes(option.value)} onChange={e=>setValues(current=>({...current,[key]:e.target.checked?[...selected,option.value]:selected.filter(item=>item!==option.value)}))}/>
                 <span>{option.label}</span>
               </label>)}
             </div>
           </fieldset>
         }
         return <label key={question.key}>{question.label}
-          <input aria-label={question.label} type="text" required={question.required} maxLength={question.max_length} placeholder={question.placeholder} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}/>
+          <input disabled={nativeSrc&&(busy||nativeState.phase==='uncertain')} aria-label={question.label} type="text" required={question.required} maxLength={question.max_length} placeholder={question.placeholder} value={String(value)} onChange={e=>setValues(current=>({...current,[key]:e.target.value}))}/>
         </label>
       })}
-      <button type="submit" disabled={busy||!String(values.display_label||"").trim()}>{busy?"SAVING…":initialProfile?"SAVE PROFILE-PAC":"COMPLETE PROFILE-PAC"}</button>
+      <button type="submit" disabled={busy||!ready||!String(values.display_label||"").trim()}>{busy?"SAVING…":initialProfile?"SAVE PROFILE-PAC":"COMPLETE PROFILE-PAC"}</button>
     </form>
+    {nativeSrc&&nativeState.phase==='uncertain'&&<button type="button" disabled={busy} onClick={()=>void retryNativeSave()}>Retry same save</button>}
+    {nativeSrc&&nativeState.phase==='held'&&<p role="status">The native private profile could not be resolved.</p>}
     {notice&&<p className="myenv-initiative-notice" role="status">{notice}</p>}
   </>
 }

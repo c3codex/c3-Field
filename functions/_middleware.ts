@@ -1,3 +1,4 @@
+import {handleProviderCurrentState} from "./_lib/provider-current-state.mjs"
 import {resolveRegisteredInitiativeProjection} from "../src/c3_field_connect/registeredInitiativeProjection"
 import {dnrDocument,isC3FieldHost} from "../src/shared/dnrPresentation"
 
@@ -389,7 +390,7 @@ export const onRequest: PagesFunction<Env> = async context => {
     && !url.pathname.startsWith("/api/") && url.pathname!=="/api" && !operatorEntry
     && (request.headers.get("sec-fetch-dest")==="document" || (request.headers.get("accept")??"").includes("text/html"))
   let response:Response
-  try { response=await handleRequest(context) }
+  try { response=await handleProviderCurrentState(request,context.env,context,forwarded=>handleRequest({...context,request:forwarded})) }
   catch(error) {
     if(!visitorPage) throw error
     console.error("c3field_navigation_failed")

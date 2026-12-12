@@ -1,0 +1,5 @@
+.myenv-owner-access{position:fixed;right:1rem;top:1rem;z-index:80;max-width:min(28rem,calc(100vw - 2rem));max-height:75vh;overflow:auto;padding:.65rem 1rem;border:1px solid #ffffff40;border-radius:.6rem;background:#08131aee;color:#f4efe3;font:14px/1.5 Inter,system-ui,sans-serif;box-shadow:0 .4rem 1.4rem #0006}
+.myenv-owner-access summary{cursor:pointer;min-height:1.5rem}
+.myenv-owner-access button{margin:.3rem .4rem .3rem 0;padding:.45rem .7rem;cursor:pointer}
+.myenv-owner-access p{overflow-wrap:anywhere}
+.myenv-owner-access :focus-visible{outline:2px solid #f4efe3;outline-offset:3px}
