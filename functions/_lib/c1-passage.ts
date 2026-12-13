@@ -13,6 +13,7 @@ export interface PassageEnv {
   C1_PUBLIC_ORIGIN?: string
   C1_VERIFICATION_SIGNING_KEY?: string
   C1_PASSAGE_ENABLED?: string
+  C3_CURRENT_STATE_AUTH_MODE?: string
 }
 type RecordValue = Record<string, any>
 export type Rpc = (name: string, args: RecordValue) => Promise<RecordValue>
@@ -282,13 +283,13 @@ async function recordVerificationReminder(env:PassageEnv,deps:Dependencies,relat
   })
   if(!response.ok) throw new Error("reminder_event")
 }
-async function issueAndSendVerification(relationshipKey:string,email:string,displayName:string|null,reminderNumber:number,env:PassageEnv,deps:Dependencies){
+async function issueAndSendVerification(relationshipKey:string,email:string,displayName:string|null,reminderNumber:number,env:PassageEnv,deps:Dependencies,shareReference?:string){
   const origin=configuration(env)
   const rpc=rpcClient(env,deps)
   const issue=await rpc("issue_relational_verification",{p_relationship_key:relationshipKey,p_env_key:ENV_KEY,p_ttl_minutes:30,p_metadata:{transport:"resend",source_route:reminderNumber?"/api/c1-email-lifecycle-sweep":"/api/c3-community-connect-capture",reminder_number:reminderNumber||null}})
   if(issue.accepted!==true||typeof issue.challenge_key!=="string"||!/^[a-f0-9]{48}$/.test(issue.challenge_token||"")||!Number.isFinite(Date.parse(issue.expires_at))) throw new Error("verification_issue")
   const receipt=await signedReceipt(relationshipKey,issue.expires_at,env)
-  const link=origin+"/api/c3-community-connect-verify#"+new URLSearchParams({receipt,token:issue.challenge_token})
+  const link=origin+"/api/c3-community-connect-verify#"+new URLSearchParams({receipt,token:issue.challenge_token,...(shareReference?{via:shareReference}:{})})
   const name=displayName?.trim()||"there"
   const subject=reminderNumber===0?"Confirm your c3Field connection":reminderNumber===1?"Your c3Field connection is waiting":"Last reminder: confirm your c3Field connection"
   const lead=reminderNumber===0?"Confirm your email to continue your connection.":reminderNumber===1?"Your first confirmation link expired. If you still want to Connect, use this fresh link.":"Your second confirmation window is open. Confirm now if you still want to enter c3Field."
@@ -489,7 +490,7 @@ export async function captureCandidate(body: RecordValue, env: PassageEnv, deps:
       }).catch(()=>null)
     }
     stage = "verification_issue"
-    await issueAndSendVerification(captured.relationship_key,body.email,body.name,0,env,deps)
+    await issueAndSendVerification(captured.relationship_key,body.email,body.name,0,env,deps,body.sourceEnvironmentShare?.share_reference)
     return verificationRequired()
   } catch { return stage === "server_configuration" ? unavailable() : verificationRequired() }
 }

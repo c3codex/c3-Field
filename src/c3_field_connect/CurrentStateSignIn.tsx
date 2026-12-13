@@ -1,9 +1,10 @@
 import {useEffect,useMemo,useState} from 'react';
 import {createCurrentStateAuthentication} from './current-state-auth-client.mjs';
+import NativeFirstUse from './NativeFirstUse';
 
 // Entrance component only. Parent must mount it into the accepted Current State
 // composition and adapt its existing protected read gateway before live release.
-export function CurrentStateSignIn({client,onRecognized}:{client:any;onRecognized:(context:any)=>void}){
+export function CurrentStateSignIn({client,onRecognized,onNativeOrigin=()=>{}}:{client:any;onRecognized:(context:any)=>void;onNativeOrigin?:(result:any)=>void}){
  const [state,setState]=useState<any>({phase:'signed_out',context:null});
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState('');
  const controller=useMemo(()=>createCurrentStateAuthentication(client,{onState:setState}),[client]);
@@ -24,5 +25,10 @@ export function CurrentStateSignIn({client,onRecognized}:{client:any;onRecognize
   {state.phase==='eligible'&&<button type="button" onClick={()=>void controller.enter()}>Open my existing environment</button>}
   {state.phase==='admission_uncertain'&&<button type="button" onClick={()=>void controller.recognize()}>Check recognition</button>}
   <p role="status">{message||({signed_out:'Sign in to continue.',signing_in:'Signing in…',recognizing:'Checking recognition…',eligible:'Your existing relationship is recognized.',admitting:'Checking native access…',recognized:'Current State recognized.',recovery:'Choose a new password.',admission_uncertain:'The response is uncertain. Check recognition before continuing.',held:'Recognition could not be completed.'} as Record<string,string>)[state.phase]}</p>
+  <NativeFirstUse client={client} onComplete={async result=>{
+   let recognized=await controller.recognize();if(recognized.phase==='eligible')recognized=await controller.enter();
+   if(recognized.phase!=='recognized'||recognized.context.envpac_key!==result.envpac_key||recognized.context.current_ref!==result.current_ref)throw Error('native_owner_recognition_required');
+   onNativeOrigin(result);
+  }}/>
  </section>;
 }

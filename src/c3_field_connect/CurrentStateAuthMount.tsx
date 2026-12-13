@@ -1,4 +1,5 @@
 import NativeInvitationReceiving from './NativeInvitationReceiving';
+import NativeFirstArrival from './NativeFirstArrival';
 import './owner-access.css';
 import React,{useCallback,useEffect,useMemo,useState,useRef} from 'react';
 import ExistingEnvironment from './MyEnvironmentEncounter';
@@ -19,6 +20,8 @@ function RegisteredFooter(){
 export default function CurrentStateAuthMount(){
  const client=useMemo(()=>createCurrentStateBrowserClient(import.meta.env.VITE_SUPABASE_ANON_KEY),[]);
  const [context,setContext]=useState<any>(null),[ready,setReady]=useState(false);
+ const [originArrival,setOriginArrival]=useState<any>(null);
+ const finishArrival=useCallback(()=>setOriginArrival(null),[]);
  const denied=useRef(false),[admissionEpoch,setAdmissionEpoch]=useState(0);
  const recognized=useCallback((next:any)=>{
   if(next&&new URLSearchParams(location.hash.slice(1)).has('claim'))history.replaceState(null,'',location.pathname+location.search);
@@ -29,7 +32,7 @@ export default function CurrentStateAuthMount(){
   const protectedFetch:typeof fetch=async(input,init)=>{
    const request=new Request(input instanceof Request?input:new URL(String(input),location.href),init);
    const url=new URL(request.url);
-   const ownerMedia=url.pathname==='/api/free-media'&&url.searchParams.get('scope')==='owner_current_state';
+   const ownerMedia=url.pathname==='/api/free-media';
    if(url.origin!==location.origin||(!url.pathname.startsWith('/api/my-environment')&&!ownerMedia))return original(input,init);
    const {data,error}=await client.auth.getSession();
    if(error||!data.session)return new Response(JSON.stringify({standing:'HLD',reason:'provider_sign_in_required'}),{status:401,headers:{'content-type':'application/json','cache-control':'private, no-store'}});
@@ -42,8 +45,8 @@ export default function CurrentStateAuthMount(){
   return()=>{if(globalThis.fetch===protectedFetch)globalThis.fetch=original;};
  },[client]);
  return <>
-  <div hidden={!!context}><CurrentStateSignIn key={admissionEpoch} client={client} onRecognized={recognized}/></div>
-  {ready&&context&&<><NativeInvitationReceiving key={"invitation:"+context.authorization_context_ref}/><ExistingEnvironment key={context.authorization_context_ref}/><details className="myenv-owner-access"><summary>Owner access</summary><button type="button" onClick={()=>void client.auth.signOut({scope:'local'})}>Sign out</button></details></>}
+  <div hidden={!!context}><CurrentStateSignIn key={admissionEpoch} client={client} onRecognized={recognized} onNativeOrigin={setOriginArrival}/></div>
+  {ready&&context&&(originArrival?.envpac_key===context.envpac_key&&originArrival?.current_ref===context.current_ref?<NativeFirstArrival onFinished={finishArrival}/>:<><NativeInvitationReceiving key={"invitation:"+context.authorization_context_ref}/><ExistingEnvironment key={context.authorization_context_ref}/><details className="myenv-owner-access"><summary>Owner access</summary><button type="button" onClick={()=>void client.auth.signOut({scope:'local'})}>Sign out</button></details></>)}
   <RegisteredFooter/>
  </>;
 }

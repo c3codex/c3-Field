@@ -1,5 +1,6 @@
 import {json, type PassageEnv} from "../_lib/c1-passage"
 import {resolveEnvironmentSession} from "../_lib/env-session"
+import {readProviderEnvironmentSession} from "../_lib/provider-current-state.mjs"
 import {
   InitiativeSurfaceResolutionError,
   isInitiativeSurfaceHostname,
@@ -406,6 +407,15 @@ export const onRequestGet:PagesFunction<FreeMediaEnv>=async({request,env})=>{
     }
 
     if(!PERSONAL_MEDIA_ASSETS.has(assetKey)) return json({standing:"free_media_not_registered"},404)
+    const bearer=request.headers.get('authorization')
+    if(env.C3_CURRENT_STATE_AUTH_MODE==='supabase_auth_registry_v1'&&bearer?.startsWith('Bearer ')){
+      await readProviderEnvironmentSession(bearer.slice(7),env)
+      const response=await resolveNativeCustody(asset,env,request)
+      await readProviderEnvironmentSession(bearer.slice(7),env)
+      response.headers.set('cache-control','private, no-store')
+      response.headers.set('referrer-policy','no-referrer')
+      return response
+    }
     const sessionCookie=cookie(request,"c3_env_session")
     if(!sessionCookie) return json({standing:"environment_claim_required"},401)
     await resolveEnvironmentSession(sessionCookie,env)
