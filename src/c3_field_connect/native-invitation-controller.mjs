@@ -9,7 +9,8 @@ export function createNativeInvitationController({request=fetch,nonce=()=>crypto
   if(pending.operation==='invite_prepare'){
    if(value.sent!==false)throw Error('unsent_invitation_required');
    const url=new URL('https://c3field.online/');url.searchParams.set('via',value.share_reference);
-   prepared={share_reference:value.share_reference,copy_text:[pending.payload.message||null,'Connect here:\n'+url.href].filter(Boolean).join('\n\n')};
+   const own=new URL('https://my.c3field.online/');own.searchParams.set('via',value.share_reference);
+   prepared={share_reference:value.share_reference,copy_text:[pending.payload.message||null,'Connect here:\n'+url.href,'Already have an environment? Sign in to review this invitation:\n'+own.href].filter(Boolean).join('\n\n')};
   }else{if(value.withdrawn!==true)throw Error('invitation_withdrawal_not_confirmed');prepared=null;}
   pending=null;return prepared;
  }

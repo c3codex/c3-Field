@@ -1,3 +1,4 @@
+import {createNativeConnectionSend} from './native-connection-send.mjs';
 import {createNativeCanopyController} from "./native-canopy-controller.mjs"
 import {createNativeInvitationController} from "./native-invitation-controller.mjs"
 import MySparksPanel from "./MySparksPanel"
@@ -15,6 +16,7 @@ import {
   decryptCanComMessage,
   encryptCanComMessage,
   ensureCanComDeviceIdentity,
+  retainCanComDeviceIdentity,
   type CanComDeviceBundle,
   type CanComDeviceIdentity,
   type CanComResolvableMessage
@@ -227,6 +229,9 @@ export default function MyEnvironmentEncounter(){
   const [inviteBusy,setInviteBusy]=useState(false)
   const [invitePending,setInvitePending]=useState(false)
   const nativeInvite=useRef(createNativeInvitationController())
+  const deviceOwnerScope=useRef("primary")
+  const nativeSend=useRef(createNativeConnectionSend())
+  const [messagePending,setMessagePending]=useState(false)
   const [activePanel,setActivePanel]=useState<string|null>(null)
   const [stashItems,setStashItems]=useState<string[]|null>(null)
   const [stashNotice,setStashNotice]=useState("")
@@ -541,19 +546,20 @@ export default function MyEnvironmentEncounter(){
 
   async function ensureRegisteredCanComDevice(){
     try{
-      const identity=cancomDeviceRef.current||await ensureCanComDeviceIdentity()
-      const response=await fetch("/api/my-environment-connections",{
-        method:"POST",
-        headers:{"content-type":"application/json","accept":"application/json"},
-        body:JSON.stringify({
-          action:"register_e2ee_device",
-          device_key:identity.deviceKey,
-          encryption_public_key:identity.encryptionPublicKey,
-          signing_public_key:identity.signingPublicKey
-        })
-      })
-      const body=await response.json().catch(()=>null) as {ok?:boolean;standing?:string;reason?:string}|null
-      if(!response.ok||!body?.ok)throw new Error(body?.reason||body?.standing||"secure_device_registration_held")
+      let identity=cancomDeviceRef.current||await ensureCanComDeviceIdentity(deviceOwnerScope.current)
+      const register=async(i:CanComDeviceIdentity)=>{
+        const response=await fetch('/api/my-environment-connections',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({action:'register_e2ee_device',device_key:i.deviceKey,encryption_public_key:i.encryptionPublicKey,signing_public_key:i.signingPublicKey})});
+        return {response,body:await response.json().catch(()=>null) as {ok?:boolean;standing?:string;reason?:string}|null}
+      }
+      let receipt=await register(identity)
+      if(receipt.body?.reason==='device_key_conflict'&&deviceOwnerScope.current!=='primary'){
+        identity=await ensureCanComDeviceIdentity(deviceOwnerScope.current,{fresh:true});receipt=await register(identity)
+      }
+      if(!receipt.response.ok||!receipt.body?.ok)throw Error(receipt.body?.reason||receipt.body?.standing||'secure_device_registration_held')
+      if(deviceOwnerScope.current!=='primary'){
+        const retained=await retainCanComDeviceIdentity(identity,deviceOwnerScope.current)
+        if(retained.deviceKey!==identity.deviceKey){identity=retained;receipt=await register(identity);if(!receipt.response.ok||!receipt.body?.ok)throw Error('retained_device_owner_not_confirmed')}
+      }
       cancomDeviceRef.current=identity
       setCancomE2eeStanding("ready")
       return identity
@@ -679,6 +685,7 @@ export default function MyEnvironmentEncounter(){
           setState("held")
           return
         }
+        deviceOwnerScope.current="owner:"+body.envpac.envpac_key
         setData(body)
         setProfileTruth(body.envpac.profile_pac||null)
         setProfileLoaded(true)
@@ -779,6 +786,10 @@ export default function MyEnvironmentEncounter(){
     if(!selectedConnection||!plaintext)return
     setConnectionBusy(true);setConnectionNotice("")
     try{
+      let confirmed:ConnectionMessage;
+      if(data?.provider_authenticated&&nativeSend.current.snapshot()){
+        confirmed=await nativeSend.current.retry();setMessagePending(false);
+      }else{
       const identity=cancomDeviceRef.current||await ensureRegisteredCanComDevice()
       const deviceResponse=await fetch("/api/my-environment-connections",{
         method:"POST",headers:{"content-type":"application/json","accept":"application/json"},
@@ -798,30 +809,21 @@ export default function MyEnvironmentEncounter(){
         identity,
         devices
       })
-      const response=await fetch("/api/my-environment-connections",{
-        method:"POST",headers:{"content-type":"application/json","accept":"application/json"},
-        body:JSON.stringify({
-          action:"send_e2ee_message",
-          connection_key:selectedConnection,
-          message_type:connectionMessageType,
-          ...packet
-        })
-      })
-      const body=await response.json() as {ok?:boolean;message?:ConnectionMessage;standing?:string;reason?:string}
-      if(!response.ok||!body.ok||!body.message){
-        const reason=body.reason||body.standing||"The encrypted message could not be sent."
-        if(reason==="recipient_secure_device_unavailable")
-          throw new Error("Secure messaging is waiting for the connected environment to open My Env on an E2EE-capable device.")
-        if(reason==="encrypted_key_wrap_incomplete")
-          throw new Error("A connected device changed while this message was being encrypted. Try again.")
-        throw new Error(reason)
+      if(data?.provider_authenticated){
+        confirmed=await nativeSend.current.send({connection_key:selectedConnection,message_type:connectionMessageType,...packet});
+        setMessagePending(false);
+      }else{
+        const response=await fetch('/api/my-environment-connections',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'send_e2ee_message',connection_key:selectedConnection,message_type:connectionMessageType,...packet})});
+        const body=await response.json();if(!response.ok||!body.ok||!body.message)throw Error(body.reason||'encrypted_message_not_confirmed');confirmed=body.message;
       }
-      const localMessage:ConnectionMessage={...body.message,body:plaintext,payload_mode:"e2ee_ciphertext"}
+      }
+      const localMessage:ConnectionMessage={...confirmed,body:plaintext,payload_mode:"e2ee_ciphertext"}
       setNativeConnections(current=>current.map(connection=>connection.connection_key===selectedConnection
-        ?{...connection,messages:[...connection.messages,localMessage]}:connection))
+        ?{...connection,messages:[...connection.messages.filter(m=>m.message_key!==localMessage.message_key),localMessage]}:connection))
       setConnectionMessage("")
       setConnectionNotice("Encrypted end to end and sent through this connection.")
     }catch(error){
+      setMessagePending(!!nativeSend.current.snapshot());
       const reason=error instanceof Error?error.message:"The encrypted message could not be sent."
       setConnectionNotice(reason==="recipient_secure_device_unavailable"
         ?"Secure messaging is waiting for the connected environment to open My Env on an E2EE-capable device."
@@ -1485,14 +1487,14 @@ export default function MyEnvironmentEncounter(){
           ?"New personal connection messages leave this device only as end-to-end encrypted ciphertext. Legacy messages predate E2EE; Registry retains passage evidence, not message text."
           :"Secure CanCom messaging is held until this browser can establish its local device encryption identity."}</p>
         {nativeConnections.length>0&&<form className="myenv-thread-compose" onSubmit={sendNativeMessage}>
-          <select aria-label="Connected environment" value={selectedConnection} onChange={e=>setSelectedConnection(e.target.value)}>
+          <select aria-label="Connected environment" disabled={messagePending||connectionBusy} value={selectedConnection} onChange={e=>setSelectedConnection(e.target.value)}>
             {nativeConnections.map(connection=><option key={connection.connection_key} value={connection.connection_key}>{connection.other.display_name||"Connected environment"}</option>)}
           </select>
-          <select aria-label="Message type" value={connectionMessageType} onChange={e=>setConnectionMessageType(e.target.value)}>
+          <select aria-label="Message type" disabled={messagePending||connectionBusy} value={connectionMessageType} onChange={e=>setConnectionMessageType(e.target.value)}>
             <option value="note">Note</option><option value="introduction">Introduction</option><option value="opportunity">Opportunity</option><option value="follow_up">Follow-up</option>
           </select>
-          <textarea aria-label="Connection message" rows={3} maxLength={5000} value={connectionMessage} onChange={e=>setConnectionMessage(e.target.value)} placeholder="Leave a message on this connection ledger."/>
-          <button type="submit" disabled={connectionBusy||!selectedConnection||!connectionMessage.trim()}>SEND TO CONNECTION</button>
+          <textarea aria-label="Connection message" rows={3} maxLength={5000} disabled={messagePending||connectionBusy} value={connectionMessage} onChange={e=>setConnectionMessage(e.target.value)} placeholder="Leave a message on this connection ledger."/>
+          <button type="submit" disabled={connectionBusy||!selectedConnection||!connectionMessage.trim()}>{messagePending?"RETRY SAME ENCRYPTED MESSAGE":"SEND TO CONNECTION"}</button>
         </form>}
         {connectionNotice&&<p className="myenv-initiative-notice" role="status">{connectionNotice}</p>}
       </section>

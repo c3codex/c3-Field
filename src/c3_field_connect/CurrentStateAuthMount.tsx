@@ -1,3 +1,4 @@
+import NativeInvitationReceiving from './NativeInvitationReceiving';
 import './owner-access.css';
 import React,{useCallback,useEffect,useMemo,useState,useRef} from 'react';
 import ExistingEnvironment from './MyEnvironmentEncounter';
@@ -42,7 +43,7 @@ export default function CurrentStateAuthMount(){
  },[client]);
  return <>
   <div hidden={!!context}><CurrentStateSignIn key={admissionEpoch} client={client} onRecognized={recognized}/></div>
-  {ready&&context&&<><ExistingEnvironment key={context.authorization_context_ref}/><details className="myenv-owner-access"><summary>Owner access</summary><button type="button" onClick={()=>void client.auth.signOut({scope:'local'})}>Sign out</button></details></>}
+  {ready&&context&&<><NativeInvitationReceiving key={"invitation:"+context.authorization_context_ref}/><ExistingEnvironment key={context.authorization_context_ref}/><details className="myenv-owner-access"><summary>Owner access</summary><button type="button" onClick={()=>void client.auth.signOut({scope:'local'})}>Sign out</button></details></>}
   <RegisteredFooter/>
  </>;
 }

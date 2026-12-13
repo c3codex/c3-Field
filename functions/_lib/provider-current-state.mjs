@@ -48,6 +48,21 @@ export async function handleProviderCurrentState(request,env,context,next){
    }
   }
   const before=await readProviderEnvironmentSession(proof,env);
+  if(url.pathname==='/api/my-environment-connections'){
+   let payload;
+   if(request.method==='GET'){
+    if(url.searchParams.size)return reply({standing:'DNR',reason:'native_connection_query_required'},400);
+    payload={action:'list'};
+   }else if(request.method==='POST'){
+    if(request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
+    const text=await request.text();if(new TextEncoder().encode(text).length>32768)return reply({standing:'DNR',reason:'bounded_ciphertext_required'},413);
+    payload=JSON.parse(text);
+    const fields={register_e2ee_device:['action','device_key','encryption_public_key','signing_public_key'],resolve_e2ee_devices:['action','connection_key'],send_e2ee_message:['action','connection_key','message_type','message_key','sender_device_key','ciphertext','content_iv','key_wraps','signature','additional_data','ciphertext_sha256']};
+    if(!payload||typeof payload!=='object'||Array.isArray(payload)||!Object.hasOwn(fields,payload.action)||Object.keys(payload).some(k=>!fields[payload.action].includes(k)))return reply({standing:'DNR',reason:'native_encrypted_connection_fields_required'},400);
+   }else return reply({standing:'DNR',reason:'method_not_allowed'},405);
+   try{const value=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:'connections',body:{operation:'connections',payload}});return reply(value,value.standing==='connections_ready'||value.ok===true?200:409)}
+   catch{await readProviderEnvironmentSession(proof,env);return reply({standing:'DNR',reason:'native_connection_operation_not_resolved'},409)}
+  }
   if(url.pathname==='/api/my-environment-canopy'){
    let payload,requestId=null;
    if(request.method==='GET'){
@@ -82,7 +97,7 @@ export async function handleProviderCurrentState(request,env,context,next){
   if(url.pathname==='/api/my-environment-encounter'){
    if(request.method!=='POST'||request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
    const text=await request.text();const largePrivateProfile=new TextEncoder().encode(text).length>32768;if(new TextEncoder().encode(text).length>1_500_000)return reply({standing:'DNR',reason:'bounded_request_required'},413);
-   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','profile_decision','layout','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
+   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','profile_decision','layout','invite_read','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
    if(largePrivateProfile&&body.operation!=='profile_write')return reply({standing:'DNR',reason:'bounded_request_required'},413);
    try{
     const result=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:body.operation,body});

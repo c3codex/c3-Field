@@ -100,26 +100,30 @@ function openDb(){
     request.onerror=()=>reject(request.error||new Error("cancom_crypto_storage_unavailable"))
   })
 }
-async function readStoredIdentity(){
+async function readStoredIdentity(storeKey=STORE_KEY){
   const db=await openDb()
   try{
     return await new Promise<(CanComDeviceIdentity&{id:string})|null>((resolve,reject)=>{
       const tx=db.transaction(STORE_NAME,"readonly")
-      const request=tx.objectStore(STORE_NAME).get(STORE_KEY)
+      const request=tx.objectStore(STORE_NAME).get(storeKey)
       request.onsuccess=()=>resolve((request.result as CanComDeviceIdentity&{id:string})||null)
       request.onerror=()=>reject(request.error||new Error("cancom_crypto_storage_read_failed"))
     })
   }finally{db.close()}
 }
-async function writeStoredIdentity(identity:CanComDeviceIdentity){
+// IndexedDB serializes read/write transactions across tabs. Never overwrite a
+// private identity another returning-owner encounter already retained.
+async function writeStoredIdentity(identity:CanComDeviceIdentity,storeKey=STORE_KEY){
   const db=await openDb()
   try{
-    await new Promise<void>((resolve,reject)=>{
-      const tx=db.transaction(STORE_NAME,"readwrite")
-      tx.objectStore(STORE_NAME).put({id:STORE_KEY,...identity})
-      tx.oncomplete=()=>resolve()
-      tx.onerror=()=>reject(tx.error||new Error("cancom_crypto_storage_write_failed"))
-      tx.onabort=()=>reject(tx.error||new Error("cancom_crypto_storage_write_failed"))
+    return await new Promise<CanComDeviceIdentity>((resolve,reject)=>{
+      const tx=db.transaction(STORE_NAME,'readwrite'),store=tx.objectStore(STORE_NAME)
+      let retained=identity
+      const request=store.get(storeKey)
+      request.onsuccess=()=>{if(request.result)retained=request.result;else store.put({...identity,id:storeKey})}
+      tx.oncomplete=()=>resolve(retained)
+      tx.onerror=()=>reject(tx.error||new Error('cancom_crypto_storage_write_failed'))
+      tx.onabort=()=>reject(tx.error||new Error('cancom_crypto_storage_write_failed'))
     })
   }finally{db.close()}
 }
@@ -128,10 +132,17 @@ export function canUseCanComE2ee(){
   return typeof window!=="undefined"&&window.isSecureContext&&!!window.crypto?.subtle&&typeof indexedDB!=="undefined"
 }
 
-export async function ensureCanComDeviceIdentity():Promise<CanComDeviceIdentity>{
+export async function retainCanComDeviceIdentity(identity:CanComDeviceIdentity,ownerScope:string){
+  if(!/^owner:[a-zA-Z0-9_.:-]{1,200}$/.test(ownerScope))throw Error('owned_device_scope_required')
+  return writeStoredIdentity(identity,ownerScope)
+}
+export async function ensureCanComDeviceIdentity(ownerScope=STORE_KEY,{fresh=false}={}):Promise<CanComDeviceIdentity>{
   if(!canUseCanComE2ee())throw new Error("cancom_e2ee_not_supported")
-  const stored=await readStoredIdentity()
-  if(stored)return stored
+  if(ownerScope!==STORE_KEY&&!/^owner:[a-zA-Z0-9_.:-]{1,200}$/.test(ownerScope))throw Error('owned_device_scope_required')
+  const stored=await readStoredIdentity(ownerScope)
+  if(stored&&!fresh)return stored
+  // Reuse the historical local key only if the protected owner registration confirms it.
+  if(!stored&&!fresh&&ownerScope!==STORE_KEY){const legacy=await readStoredIdentity();if(legacy)return legacy}
 
   const encryptionPair=await crypto.subtle.generateKey(
     {name:"X25519"},
@@ -157,8 +168,7 @@ export async function ensureCanComDeviceIdentity():Promise<CanComDeviceIdentity>
     fingerprint,
     createdAt:new Date().toISOString()
   }
-  await writeStoredIdentity(identity)
-  return identity
+  return writeStoredIdentity(identity,ownerScope)
 }
 
 function wrapInfo(messageKey:string,connectionKey:string,deviceKey:string){
@@ -205,7 +215,12 @@ function canonicalSignatureInput(
     additional_data:additionalData,
     ciphertext,
     content_iv:contentIv,
-    key_wraps:[...wraps].sort((a,b)=>a.device_key.localeCompare(b.device_key))
+    // JSONB custody may reorder object properties. Rebuild the original wire
+    // field order so persisted packets verify identically to freshly formed ones.
+    key_wraps:[...wraps].sort((a,b)=>a.device_key.localeCompare(b.device_key)).map(w=>({
+      device_key:w.device_key,relationship_key:w.relationship_key,
+      ephemeral_public_key:w.ephemeral_public_key,salt:w.salt,iv:w.iv,wrapped_key:w.wrapped_key
+    }))
   })
 }
 
