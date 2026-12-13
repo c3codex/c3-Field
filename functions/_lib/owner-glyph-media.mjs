@@ -138,7 +138,7 @@ async function readOwnGlyphMember(session4,env2,assetKey){
  if(!ownGlyphKey(assetKey))return null;
  const v=await readOwnGlyphPresentation(session4,env2);
  if(!v)return null;
- const refs=[v.composition.backdrop,...v.composition.glyphs.map(x=>x?.media)].filter(m=>m?.asset_key===assetKey);
+ const refs=[v.composition.backdrop,...v.composition.glyphs.map(x=>x?.media),...(Array.isArray(v.composition.backdrop_choices)?v.composition.backdrop_choices:[])].filter(m=>m?.asset_key===assetKey);
  if(!refs.length||refs.some(m=>m.sha256!==refs[0].sha256||m.runtime_uri!=='/api/free-media?asset='+assetKey))return null;
  const ref=refs[0];
  if(!ownGlyphHash(ref.sha256))return null;

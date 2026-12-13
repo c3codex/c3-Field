@@ -1,3 +1,4 @@
+import {createNativeCanopyController} from "./native-canopy-controller.mjs"
 import {createNativeInvitationController} from "./native-invitation-controller.mjs"
 import MySparksPanel from "./MySparksPanel"
 import {CurrentStateGlyphPresentation} from "./CurrentStateGlyphPresentation"
@@ -73,7 +74,7 @@ type InitiativeConnection={
 }
 type PublicationNotification={notification_key:string;publication_event_key:string;initiative_key:string;title:string;summary?:string|null;target_context_key:string;standing:"unread"|"read";published_at:string;read_at?:string|null;metadata?:Record<string,unknown>}
 type ConnectionsPayload={authenticated:boolean;standing:string;entries?:LedgerEntry[];native_connections?:NativeConnection[];initiative_connections?:InitiativeConnection[];publication_notifications?:PublicationNotification[];unread_publication_notification_count?:number}
-type CanopyReference={reference_key:string;surface_label:string;display_label?:string|null;external_url:string;handle?:string|null;sort_order:number}
+type CanopyReference={updated_at:string;reference_key:string;surface_label:string;display_label?:string|null;external_url:string;handle?:string|null;sort_order:number}
 type CanopyPayload={standing:string;references?:CanopyReference[]}
 type CalendarEvent={
   event_key:string
@@ -212,6 +213,9 @@ export default function MyEnvironmentEncounter(){
   const [canopyUrl,setCanopyUrl]=useState("")
   const [canopyHandle,setCanopyHandle]=useState("")
   const [canopyNotice,setCanopyNotice]=useState("")
+  const [canopyBusy,setCanopyBusy]=useState(false),[canopyPending,setCanopyPending]=useState(false)
+  const [canopyEditing,setCanopyEditing]=useState<CanopyReference|null>(null)
+  const nativeCanopy=useRef(createNativeCanopyController())
 
   const [profilePresentationAsset,setProfilePresentationAsset]=useState("")
   const [profileNotice,setProfileNotice]=useState("")
@@ -252,6 +256,7 @@ export default function MyEnvironmentEncounter(){
   const [environmentIndexOpen,setEnvironmentIndexOpen]=useState(false)
   const [runtimeNotice,setRuntimeNotice]=useState("")
   const [canopyLoaded,setCanopyLoaded]=useState(false)
+  const [glyphResolved,setGlyphResolved]=useState(false)
   const [profileLoaded,setProfileLoaded]=useState(false)
   const [chazzMessages,setChazzMessages]=useState<ChazzMessage[]>([])
   const [chazzInput,setChazzInput]=useState("")
@@ -825,7 +830,14 @@ export default function MyEnvironmentEncounter(){
   }
 
   async function addCanopyReference(event:FormEvent){
-    event.preventDefault();setCanopyNotice("")
+    event.preventDefault();if(canopyBusy||canopyPending)return;setCanopyNotice("")
+    if(data?.provider_authenticated){
+      setCanopyBusy(true)
+      try{setCanopy(await nativeCanopy.current.save({surface_label:canopySurface,display_label:canopyLabel||null,external_url:canopyUrl,handle:canopyHandle||null,sort_order:canopyEditing?.sort_order??canopy.length},canopyEditing));setCanopySurface("");setCanopyLabel("");setCanopyUrl("");setCanopyHandle("");setCanopyEditing(null);setCanopyNotice("Saved in your Canopy. No external account access or Registry standing was created.")}
+      catch(error){setCanopyPending(Boolean(nativeCanopy.current.snapshot()));setCanopyNotice(nativeCanopy.current.snapshot()?"Save response uncertain. Retry the same request or reopen saved references.":error instanceof Error?error.message:"Canopy could not be saved.")}
+      finally{setCanopyBusy(false)}
+      return
+    }
     try{
       const response=await fetch("/api/my-environment-canopy",{
         method:"POST",headers:{"content-type":"application/json"},
@@ -838,12 +850,28 @@ export default function MyEnvironmentEncounter(){
   }
 
   async function removeCanopyReference(referenceKey:string){
+    if(canopyBusy||canopyPending)return
     setCanopyNotice("")
+    if(data?.provider_authenticated){
+      const reference=canopy.find(r=>r.reference_key===referenceKey);if(!reference)return
+      setCanopyBusy(true)
+      try{setCanopy(await nativeCanopy.current.remove(reference));setCanopyNotice("Removed from your Canopy. Earlier evidence is retained.")}
+      catch{setCanopyPending(Boolean(nativeCanopy.current.snapshot()));setCanopyNotice("Removal response uncertain. Retry the same request or reopen saved references.")}
+      finally{setCanopyBusy(false)}
+      return
+    }
     try{
       const response=await fetch("/api/my-environment-canopy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"remove",reference_key:referenceKey})})
       if(!response.ok)throw new Error("The Canopy reference could not be removed.")
       setCanopy(current=>current.filter(reference=>reference.reference_key!==referenceKey))
     }catch(error){setCanopyNotice(error instanceof Error?error.message:"The Canopy reference could not be removed.")}
+  }
+
+  async function resolveCanopyPending(reopen=false){
+    if(canopyBusy)return;setCanopyBusy(true)
+    try{setCanopy(reopen?await nativeCanopy.current.reopen():await nativeCanopy.current.retry());setCanopyPending(false);setCanopyEditing(null);setCanopySurface("");setCanopyLabel("");setCanopyUrl("");setCanopyHandle("");setCanopyNotice(reopen?"Reopened saved references. The uncertain draft has been discarded.":"Exact Canopy request confirmed.")}
+    catch{setCanopyNotice("The recorded Canopy could not be confirmed. The exact request is retained.")}
+    finally{setCanopyBusy(false)}
   }
 
   async function savePresentation(event:FormEvent){
@@ -1172,15 +1200,17 @@ export default function MyEnvironmentEncounter(){
         <div className="myenv-thread-entries">
           {!canopyLoaded&&<p className="myenv-runtime-warning">Canopy could not be resolved from this session.</p>}
           {canopyLoaded&&canopy.length===0&&<p className="myenv-relations-empty">No Canopy references yet.</p>}
-          {canopy.map(reference=><article key={reference.reference_key}><div><span>{reference.surface_label}</span></div><h3>{reference.display_label||reference.handle||reference.surface_label}</h3>{reference.handle&&<p>{reference.handle}</p>}<p><a href={reference.external_url} target="_blank" rel="noreferrer">OPEN SURFACE →</a></p><button type="button" onClick={()=>void removeCanopyReference(reference.reference_key)}>REMOVE</button></article>)}
+          {canopy.map(reference=><article key={reference.reference_key}><div><span>{reference.surface_label}</span></div><h3>{reference.display_label||reference.handle||reference.surface_label}</h3>{reference.handle&&<p>{reference.handle}</p>}<p><a href={reference.external_url} target="_blank" rel="noreferrer">OPEN SURFACE →</a></p>{data?.provider_authenticated&&<button type="button" disabled={canopyBusy||canopyPending} onClick={()=>{setCanopyEditing(reference);setCanopySurface(reference.surface_label);setCanopyLabel(reference.display_label||"");setCanopyUrl(reference.external_url);setCanopyHandle(reference.handle||"")}}>EDIT</button>}<button type="button" disabled={canopyBusy||canopyPending} onClick={()=>void removeCanopyReference(reference.reference_key)}>REMOVE</button></article>)}
         </div>
-        <form className="myenv-thread-compose" onSubmit={addCanopyReference}>
+        <form className="myenv-thread-compose" onSubmit={addCanopyReference}><fieldset className="myenv-thread-compose" disabled={canopyBusy||canopyPending}>
           <input aria-label="Surface" maxLength={80} value={canopySurface} onChange={e=>setCanopySurface(e.target.value)} placeholder="Facebook, Instagram, LinkedIn…"/>
           <input aria-label="Display label" maxLength={120} value={canopyLabel} onChange={e=>setCanopyLabel(e.target.value)} placeholder="Display label"/>
           <input aria-label="Handle" maxLength={160} value={canopyHandle} onChange={e=>setCanopyHandle(e.target.value)} placeholder="@handle (optional)"/>
           <input aria-label="URL" maxLength={2048} value={canopyUrl} onChange={e=>setCanopyUrl(e.target.value)} placeholder="https://…"/>
-          <button type="submit" disabled={!canopySurface.trim()||!canopyUrl.trim()}>ADD TO CANOPY</button>
-        </form>
+          <button type="submit" disabled={!canopySurface.trim()||!canopyUrl.trim()}>{canopyEditing?"SAVE REFERENCE":"ADD TO CANOPY"}</button>
+          {canopyEditing&&<button type="button" onClick={()=>{setCanopyEditing(null);setCanopySurface("");setCanopyLabel("");setCanopyUrl("");setCanopyHandle("")}}>Cancel edit</button>}
+        </fieldset></form>
+        {canopyPending&&<div><button disabled={canopyBusy} onClick={()=>void resolveCanopyPending()}>Retry same Canopy request</button><button disabled={canopyBusy} onClick={()=>void resolveCanopyPending(true)}>Reopen saved Canopy and discard draft</button></div>}
         {canopyNotice&&<p className="myenv-initiative-notice" role="status">{canopyNotice}</p>}
       </section>
     }
@@ -1502,7 +1532,8 @@ export default function MyEnvironmentEncounter(){
   const has47pct=initiatives.some(initiative=>initiative.initiative_key==="47pct")
   const genericBackdrop=!data.presentation||["c3_field_c1me_live_backdrop_v1","c3_field_environment_opening_visual_v1"].includes(data.presentation.opening_visual_asset_key)
   const design=data.current_state_presentation
-  const backdrop=genericBackdrop?(design?.backdropUrl||""):(data.presentation?.opening_visual_url||"")
+  const glyphMode=Boolean(data.current_state_glyph_presentation)
+  const backdrop=genericBackdrop?(glyphMode?"":design?.backdropUrl||""):(data.presentation?.opening_visual_url||"")
   const availableComponents=[...runtimeComponents,...contextualComponents]
   const activeComponent=activePanel?.startsWith("primitive:")
     ?availableComponents.find(primitive=>"primitive:"+primitive.primitive_key===activePanel)
@@ -1527,16 +1558,16 @@ export default function MyEnvironmentEncounter(){
     (data.operator_context.operators||[]).some(operator=>operator.operator_role==="operator"&&operator.boundary==="notchazz_pass")
   const environmentItemCount=availableComponents.length+initiatives.length
 
-  return <main className="myenv-shell myenv-environment" aria-label="My Environment" data-runtime-contract={runtimeComponentContract}>
+  return <main className={"myenv-shell myenv-environment"+(glyphMode?" myenv-glyph-experience":"")} aria-label="My Environment" data-runtime-contract={runtimeComponentContract}>
     {backdrop&&<img className="myenv-backdrop" src={backdrop} alt="" aria-hidden="true"/>}
     <CurrentConstellation tokens={currentTokens}/>
-    <CurrentStateGlyphPresentation evidence={data.current_state_glyph_presentation} envKey={data.environment.env_key} envpacKey={data.envpac.envpac_key} overlays={availableComponents.map(c=>c.renderer_key)} onOverlay={key=>{const component=availableComponents.find(c=>c.renderer_key===key);if(component)setActivePanel("primitive:"+component.primitive_key)}}/>
     <div className="myenv-environment-wash" aria-hidden="true"/>
     {design?<header className="current-state-heading">
       <h1>{design.title}</h1>
       <p>{design.tagline}</p>
       <p>{design.line}</p>
       <a className="current-state-field-entry" href={design.fieldEntry}>{design.fieldEntryLabel}</a>
+      {glyphMode&&inviteComponent&&<button type="button" className="current-state-invite-entry" onClick={()=>setActivePanel("primitive:"+inviteComponent.primitive_key)}>Invite Connection</button>}
     </header>:<section className="myenv-place" aria-label="c1ME environment">
       <div className="myenv-presence">
         <p className="myenv-kicker">c1ME.env</p>
@@ -1544,7 +1575,8 @@ export default function MyEnvironmentEncounter(){
         <p className="myenv-presence-hint">{environmentItemCount} things are available in this environment · open the Environment Index</p>
       </div>
     </section>}
-    {design&&<nav className="current-state-navigation" aria-label="Current State">
+    <CurrentStateGlyphPresentation evidence={data.current_state_glyph_presentation} envKey={data.environment.env_key} envpacKey={data.envpac.envpac_key} onResolved={setGlyphResolved} overlays={availableComponents.map(c=>c.renderer_key)} onOverlay={key=>{const component=availableComponents.find(c=>c.renderer_key===key);if(component)setActivePanel("primitive:"+component.primitive_key)}}/>
+    {design&&!glyphResolved&&<nav className="current-state-navigation" aria-label="Current State">
       <div>
         {design.fieldNavigation.map(label=><a key={label} href={new URL(fieldRoutes[label],design.fieldEntry).href}>{label}</a>)}
       </div>

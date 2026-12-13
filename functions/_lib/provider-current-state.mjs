@@ -48,6 +48,21 @@ export async function handleProviderCurrentState(request,env,context,next){
    }
   }
   const before=await readProviderEnvironmentSession(proof,env);
+  if(url.pathname==='/api/my-environment-canopy'){
+   let payload,requestId=null;
+   if(request.method==='GET'){
+    if(url.searchParams.size)return reply({standing:'DNR',reason:'native_canopy_query_required'},400);
+    payload={action:'list'};
+   }else if(request.method==='POST'){
+    if(request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
+    const text=await request.text();if(new TextEncoder().encode(text).length>8192)return reply({standing:'DNR',reason:'bounded_canopy_required'},413);
+    const body=JSON.parse(text);
+    if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['action','request_id','reference_key','expected_updated_at','surface_label','display_label','external_url','handle','sort_order'].includes(k)))return reply({standing:'DNR',reason:'native_canopy_fields_required'},400);
+    const {request_id,...fields}=body;requestId=request_id;payload=fields;
+   }else return reply({standing:'DNR',reason:'method_not_allowed'},405);
+   try{return reply(await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:'canopy',body:{operation:'canopy',request_id:requestId,payload}}),200)}
+   catch{await readProviderEnvironmentSession(proof,env);return reply({standing:'DNR',reason:'native_canopy_operation_not_resolved'},409)}
+  }
   if(url.pathname==='/api/my-environment-sparks'){
    let payload;
    if(request.method==='GET'){
@@ -61,13 +76,13 @@ export async function handleProviderCurrentState(request,env,context,next){
     payload=JSON.parse(raw);
     if(!payload||typeof payload!=='object'||Array.isArray(payload)||!['save','export'].includes(payload.action)||Object.keys(payload).some(k=>!['action','spark_key','expected_version','source','version'].includes(k)))return reply({ok:false,standing:'invalid_private_sparks_request'},400);
    }else return reply({ok:false,standing:'method_not_allowed'},405);
-   const value=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:'sparks',body:{operation:'sparks',payload}});
-   return reply(value,value.ok===true?200:409);
+   try{const value=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:'sparks',body:{operation:'sparks',payload}});return reply(value,value.ok===true?200:409)}
+   catch{await readProviderEnvironmentSession(proof,env);return reply({ok:false,standing:'DNR',reason:'native_sparks_operation_not_resolved'},409)}
   }
   if(url.pathname==='/api/my-environment-encounter'){
    if(request.method!=='POST'||request.headers.get('origin')!==origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({standing:'DNR',reason:'same_origin_owner_post_required'},403);
    const text=await request.text();const largePrivateProfile=new TextEncoder().encode(text).length>32768;if(new TextEncoder().encode(text).length>1_500_000)return reply({standing:'DNR',reason:'bounded_request_required'},413);
-   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','profile_decision','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
+   const body=JSON.parse(text);if(!body||typeof body!=='object'||Array.isArray(body)||!['prepare','decide','resolve_cancom','invoke_cancom','free','profile_read','profile_write','profile_decision','layout','invite_prepare','invite_withdraw','invite_accept'].includes(body.operation))return reply({standing:'DNR',reason:'native_operation_required'},400);
    if(largePrivateProfile&&body.operation!=='profile_write')return reply({standing:'DNR',reason:'bounded_request_required'},413);
    try{
     const result=await providerRpc(env,proof,'c3_current_state_auth_operation_v1',{operation:body.operation,body});
@@ -88,6 +103,23 @@ export async function handleProviderCurrentState(request,env,context,next){
   const response=await next(new Request(request,{headers}));
   const after=await readProviderEnvironmentSession(proof,env);
   if(after.authorizationContextRef!==before.authorizationContextRef||after.envpacKey!==before.envpacKey)throw new Error('provider_context_changed');
+  if(request.method==='GET'&&url.pathname==='/api/my-environment-primitives'){
+   try{
+    const shared=await providerPresentationRpc(after,env);
+    if(shared?.standing==='ACT'&&shared.presentation_class==='shared_system'&&shared.authority_effect==='none'&&
+       shared.envpac_key===after.envpacKey&&shared.env_key===after.envKey&&shared.subject_key===after.subjectKey&&
+       Array.isArray(shared.runtime_components)&&shared.runtime_components.length>0&&shared.runtime_components.length<=64){
+     const prior=response.ok?await response.clone().json():null;
+     const last=await readProviderEnvironmentSession(proof,env);
+     if(last.authorizationContextRef!==before.authorizationContextRef||last.envpacKey!==before.envpacKey)throw Error('shared_component_context_changed');
+     const contextual=prior?.authenticated===true&&prior.envpac_key===after.envpacKey&&Array.isArray(prior.contextual_components)?prior.contextual_components:[];
+     return reply({authenticated:true,standing:'envpac_components_ready',env_key:after.envKey,envpac_key:after.envpacKey,
+      current_ref:shared.current_state_key,runtime_component_contract:'registered_shared_webpac_C1',runtime_component_count:shared.runtime_components.length,
+      components:shared.runtime_components,contextual_components:contextual,contextual_component_count:contextual.length,
+      free_resolution_source:shared.webpac_key,effect_authority:false},200);
+    }
+   }catch{}
+  }
   if(response.ok&&request.method==='GET'&&url.pathname==='/api/my-environment'){
    let resolved=null;
    try{const {readOwnGlyphPresentation}=await import('./owner-glyph-media.mjs');resolved=await readOwnGlyphPresentation(after,env);}catch{}
