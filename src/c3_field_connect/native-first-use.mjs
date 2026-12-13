@@ -11,7 +11,7 @@ export function firstUseHint(hash,now=Date.now()){
 }
 export function createNativeFirstUse(client,{storage,hash='',noticeDigest,onState=()=>{},onComplete=async()=>{},now=()=>Date.now()}={}){
  let pending=null,busy=false,stopped=false,phase='waiting',failure=null;
- const valid=v=>v&&/^crs_[a-f0-9]{32}$/.test(v.relationship)&&/^[a-f0-9]{48}$/.test(v.challenge)&&uuid.test(v.request)&&Number.isFinite(v.expires)&&v.expires>now();
+ const valid=v=>v&&/^crs_[a-f0-9]{32}$/.test(v.relationship)&&/^[a-f0-9]{48}$/.test(v.challenge)&&uuid.test(v.request)&&Number.isFinite(v.expires)&&(v.expires>now()||v.accepted===true);
  try{const hint=firstUseHint(hash,now());const cached=JSON.parse(storage?.getItem(key)||'null');pending=hint&&cached&&valid(cached)&&hint.relationship===cached.relationship&&hint.challenge===cached.challenge?cached:hint||(valid(cached)?cached:null);if(pending)storage?.setItem(key,JSON.stringify(pending));}catch{failure='verification_link_required'}
  const publish=(p,reason=null)=>{phase=p;failure=reason;const next={phase,reason,available:!!pending,contactVerified:!!pending?.proof};if(!stopped)onState(next);return next};
  const save=()=>storage?.setItem(key,JSON.stringify(pending));
@@ -24,7 +24,7 @@ export function createNativeFirstUse(client,{storage,hash='',noticeDigest,onStat
   await onComplete({...r,request_id:pending.request});storage?.removeItem(key);pending=null;publish('complete');
  }
  return {
-  start(){stopped=false;return publish(pending?.proof?'consent':phase,failure)},
+  start(){stopped=false;return publish(pending?.accepted?'held':pending?.proof?'consent':phase,pending?.accepted?'resume_existing_request':failure)},
   available:()=>!!pending,
   snapshot:()=>({phase,reason:failure,available:!!pending}),
   async verify(){return act(async()=>{const u=await verified();pending.uid=u.id;save();const r=await rpc('c3_c1_provider_first_verify_v1',{p_relationship_key:pending.relationship,p_challenge_token:pending.challenge});if(r.verification!=='contact_only'||!/^c1_provider_proof:[a-f0-9]{64}$/.test(r.occurrence_ref)||r.current_created!==false||r.consent_recorded!==false||r.authority_created!==false)throw Error('contact_only_readback_required');pending.proof=r.occurrence_ref;save();publish('consent')})},
