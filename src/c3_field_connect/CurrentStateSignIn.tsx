@@ -23,7 +23,7 @@ export function CurrentStateSignIn({client,onRecognized,onNativeOrigin=()=>{}}:{
   </form>
   <button disabled={busy||!email} type="button" onClick={async()=>setMessage((await controller.requestRecovery(email)).message)}>Recover account</button>
   {state.phase==='eligible'&&<button type="button" onClick={()=>void controller.enter()}>Open my existing environment</button>}
-  {state.phase==='admission_uncertain'&&<button type="button" onClick={()=>void controller.recognize()}>Check recognition</button>}
+  {['admission_uncertain','held'].includes(state.phase)&&<button type="button" onClick={()=>void controller.recognize()}>Check recognition</button>}
   <p role="status">{message||({signed_out:'Sign in to continue.',signing_in:'Signing in…',recognizing:'Checking recognition…',eligible:'Your existing relationship is recognized.',admitting:'Checking native access…',recognized:'Current State recognized.',recovery:'Choose a new password.',admission_uncertain:'The response is uncertain. Check recognition before continuing.',held:'Recognition could not be completed.'} as Record<string,string>)[state.phase]}</p>
   <NativeFirstUse client={client} onComplete={async result=>{
    let recognized=await controller.recognize();if(recognized.phase==='eligible')recognized=await controller.enter();
