@@ -1,0 +1,23 @@
+{
+  "scope": "Actual registered C1 schema/path/rule evaluator bodies on repository formation candidate and catalog-shaped root fixture; no native registration or authority admission",
+  "passed": true,
+  "checks": [
+    "Every field required by the actual applicable registered C1 schema is present",
+    "Actual active C1 schema evaluator returns PASS without changing the evaluator or schema",
+    "Wrong PAC type refuses under the actual evaluator",
+    "Older Web3-contract residue is not used as a fallback schema",
+    "Welcome-specific schema is refused for the C1 directory scope",
+    "Exact observed C1 root, shared source/system owner pattern, model binding and required manifest correspond",
+    "Missing manifest, foreign root and C2 authority substitution refuse formation correspondence",
+    "Presented document, universal contract and FREE projection match exact PostgreSQL JSONB hashes",
+    "One universal contract binds the exact directory PAC and existing FREE locator",
+    "Manifest custody resolves exact committed repository bytes and agrees with the registered projection candidate",
+    "Directory source contains no participant list or copied private profiles and keeps C2 held"
+  ],
+  "actual_schema_result": {
+    "standing": "PASS",
+    "schema_key": "pac_schema_c3webpac_v1_1",
+    "unresolved": [],
+    "rule_language_version": "v1"
+  }
+}

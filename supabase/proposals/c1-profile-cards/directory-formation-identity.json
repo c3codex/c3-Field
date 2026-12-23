@@ -1,0 +1,14 @@
+{
+  "standing": "formation_candidate_not_admitted",
+  "states_in_presented_document": "intended_post_admission_only_not_current_standing",
+  "formation_source_commit": "805903f861e868f21b8e96eab3e976ef3fd77c9d",
+  "source_repository": "c3codex/c3-Field",
+  "presented_document_path": "supabase/proposals/c1-profile-cards/directory-pac.presented.candidate.json",
+  "registration_document_sha256": "d3800922a5e1471b8574560b2a024858a4370d03ab0a38e16c7bec153c759aff",
+  "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30",
+  "projection_sha256": "71f6bd573fc1f1f8a12fe812773d9230c567abc4eeb768b3be369bd8ee01ba93",
+  "source_presentation_raw_sha256": "809c99929da27aae9a79f3de114591400fe41d0f0c023e74b84cc5d532518469",
+  "required_next_passage": "independent_review_and_exact_native_source_system_registration_AUTH",
+  "proposed_design_reuse_requires_review": true,
+  "C2_authorized": false
+}

@@ -18,9 +18,9 @@
     "selector_value": "c1_profile_card_directory"
   },
   "admission_inputs_to_resolve": [
-    "Independent review/native acceptance of the proposed shared-directory PAC, its existing C1 schema and receiving-root correspondence",
-    "Admitted universal contract identity/version/hash and exact matching registered FREE snapshot",
-    "Applicable independent review and exact target-bound installation/deployment authority"
+    "Independent review/native acceptance of the exact proposed directory document and intended C1 public encounter, including existing DesignPAC reuse and the proposed directory model relation role",
+    "Admit the exact universal contract and directory PAC/FREE snapshot through the existing protected Source/System registration passage",
+    "Applicable exact source registration, target-bound installation/deployment authority and actual-provider/hosted acceptance"
   ],
   "implementation": {
     "forward": "supabase/proposals/c1-profile-cards/FORWARD.review.sql",
@@ -34,7 +34,8 @@
     "reader_installer_recovery": "docs/qualification/c1-profile-cards/reader-results.json",
     "actual_function_integration": "docs/qualification/c1-profile-cards/actual-chain-results.json",
     "live_readiness": "docs/qualification/c1-profile-cards/live-readiness-v2.json",
-    "scope_limit": "Isolated execution with synthetic provider context; no claim of actual-provider authentication, full production RLS or hosted acceptance"
+    "scope_limit": "Isolated execution with synthetic provider context; no claim of actual-provider authentication, full production RLS or hosted acceptance",
+    "formation": "docs/qualification/c1-profile-cards/formation-results.json"
   },
   "custody_rule": "Repository holds source and qualification evidence; Registry establishes standing; CanCom carries references and returns; Drive delivery copies are supplemental transfer history only",
   "C2_authorized": false,
@@ -42,5 +43,7 @@
   "proposed_directory_pac_key": "c1me_universal_profile_card_directory_webpac_v1",
   "applicable_schema_reference": "pac_schema_c3webpac_v1_1",
   "formation_plan": "supabase/proposals/c1-profile-cards/directory-formation-plan.json",
-  "presentation_source": "supabase/proposals/c1-profile-cards/directory-presentation.candidate.json"
+  "presentation_source": "supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
+  "presented_document": "supabase/proposals/c1-profile-cards/directory-pac.presented.candidate.json",
+  "formation_identity": "supabase/proposals/c1-profile-cards/directory-formation-identity.json"
 }
