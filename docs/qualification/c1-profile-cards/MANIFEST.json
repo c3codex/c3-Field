@@ -1,13 +1,13 @@
 {
   "base_commit": "a3818a6dd4276c4c5cee543c79a2f229beff5ab9",
-  "version": 5,
-  "status": "HLD_failed_private_expiry_regression_fixture_cleanup",
+  "version": 6,
+  "status": "isolated_corrected_chain_pass_native_and_independent_review_held",
   "checks": {
     "reader_installer_recovery": 23,
     "actual_function_integration": {
-      "status": "failed",
-      "completed_checks": 15,
-      "error": "25P02 fixture role reset before transaction rollback"
+      "status": "passed",
+      "completed_checks": 25,
+      "qualification": "PGlite 0.3.15; synthetic authenticated context; exact expired legacy review refusal"
     },
     "formation": 11,
     "http_data_and_consent_protocol": 14
@@ -26,7 +26,7 @@
     "docs/qualification/c1-profile-cards/KARIO-REVIEW-RESPONSE.md": "0467455833aec561eb96375db7ed9b62c6f3a82777485773493049896f1ce9d9",
     "docs/qualification/c1-profile-cards/README.md": "77349276e1896b5560d4bab9beeebdf13515ff28c25bd0ed50903524104003e2",
     "docs/qualification/c1-profile-cards/SOURCE-CORRESPONDENCE.json": "02075e5905b06ab7a94cba97d963edf3ed589057720ee492e170518f8748092a",
-    "docs/qualification/c1-profile-cards/actual-chain-results.json": "49a15036a52a5f889c9f93e94d27c9fb7b25f2f24d1575a7d29429f74fb227cf",
+    "docs/qualification/c1-profile-cards/actual-chain-results.json": "4b5fcb4c95fadd71984c821e34995fefbfdd79968e59b173ff4069de43904910",
     "docs/qualification/c1-profile-cards/catalog-shape.json": "7e81eb0ee559912b7598dae2d48f6baa2c28892c2d012230cddd3578a71dff15",
     "docs/qualification/c1-profile-cards/formation-registry-readback.json": "c16da19664c59d8fcc6ba2b286d66d169c4d8f065bb3fc8d0ec12a20cea7fa31",
     "docs/qualification/c1-profile-cards/formation-results.json": "a0a7d77d9c8cc405082f27d31d5da3c1d9f4f99668afabcaebbd3cd118ef1a70",
@@ -48,7 +48,7 @@
     "package.json": "36e285edb941523bf7211d21e0c5b9af4fc38969d1d4e255cdbaa3fb20ebefce",
     "scripts/build-profile-card-presented.mjs": "3c0d21f679b151fe4805fb5fbf21cadfefdbd1dac997d1dc03ef54377fb973f6",
     "scripts/form-profile-card-directory.mjs": "e1c17da9529a1b6376f284112b86b2b11aeaf6541599234a132cc9cb13cadd46",
-    "scripts/qualify-profile-card-chain.mjs": "1d5bbe819ad7a659866616b8855c87bd654d0e0a886df0a5744370324b557321",
+    "scripts/qualify-profile-card-chain.mjs": "6cb4d56f1694474e58552db816ca052a7beb911e2c8ee8daa37bdec59f88a2ad",
     "scripts/qualify-profile-card-formation.mjs": "1197ef6af3f3f652c5161ea00daeca64f03f874271ae0d6474fadbcc8ca0a83d",
     "scripts/qualify-profile-card-reader.mjs": "2835dcd28a570298efb65a43b7bd96ee3eca367a135326355157af4fde09a3b3",
     "scripts/verify-profile-card-package.mjs": "437de3a00ac7f27041fa4c3c717e8536e865eff7596d0b20edf6360235745daa",
@@ -73,7 +73,8 @@
     "supabase/proposals/c1-profile-cards/owner-decision.post.sql": "d26269acb687bf95f299155fdce5a382d067d8b8ce38a20b9cc5622ef3c4cef9",
     "supabase/proposals/c1-profile-cards/owner-decision.pre.sql": "c741cd8f7d4d64cefa6635d4af3a1bf4c456bd598c481a0b9d228ae24606598f",
     "supabase/proposals/c1-profile-cards/reader.sql": "0f42341a119096075fd8859b40b8ae120e8b7088c46f67a80d33d0f5d62c58d1",
-    "docs/qualification/c1-profile-cards/HANDOFF.md": "d08e9943cb526688980e0f79c1fdb941eb61dbe88bef07b76a3db9f54f29fd08"
+    "docs/qualification/c1-profile-cards/HANDOFF.md": "d08e9943cb526688980e0f79c1fdb941eb61dbe88bef07b76a3db9f54f29fd08",
+    "docs/qualification/c1-profile-cards/KARIO-REGRESSION-RETURN.md": "42645fcffabc150018a728b82a6ae4e51cef5121a11b0c6379755221e5171f58"
   },
   "repository": "c3codex/c3-Field",
   "review_branch": "codex/c1-universal-profile-cards",
@@ -83,7 +84,9 @@
   "consent_overlay_syntax": "passed",
   "public_lifetime": "explicit_continuing_proposal_requires_registered_contract_admission",
   "public_metadata": "scoped_opaque_handle_and_selected_card_digest",
-  "current_qualification_passed": false,
+  "current_qualification_passed": true,
   "last_passing_actual_integration_before_added_regression": 24,
-  "handoff": "docs/qualification/c1-profile-cards/HANDOFF.md"
+  "handoff": "docs/qualification/c1-profile-cards/HANDOFF.md",
+  "current_qualification_scope": "corrected isolated package only; no native authority, provider or hosted acceptance",
+  "successor_handoff": "docs/qualification/c1-profile-cards/KARIO-REGRESSION-RETURN.md"
 }

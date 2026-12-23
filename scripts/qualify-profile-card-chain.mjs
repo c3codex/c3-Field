@@ -62,8 +62,21 @@ const priv=await one("SELECT has_table_privilege('c3_registry_operator_dispositi
 assert.equal(priv.registry_read,false);assert.equal(priv.free_execute,false);checks.push('Consent integration works without broad Registry SELECT or generic FREE EXECUTE grants to the writer');
 
 const root=async()=>{await db.exec('SET SESSION AUTHORIZATION postgres;RESET ROLE')};
-async function asOwner(o,fn){await root();await db.exec('TRUNCATE fixture_provider');await insert('fixture_provider',{ctx:o.ctx});await db.exec('SET SESSION AUTHORIZATION authenticator;SET ROLE authenticated');try{return await fn()}finally{await root()}}
-async function call(o,payload,request=null){return asOwner(o,async()=>(await one('SELECT c3_registry_pac_internal.native_profile_owner_decision_v1($1,$2::jsonb,$3::uuid) r',[o.ctx.context_digest,JSON.stringify(payload),request])).r)}
+async function asOwner(o,fn,inTransaction=false){
+ await root();await db.exec('TRUNCATE fixture_provider');await insert('fixture_provider',{ctx:o.ctx});await db.exec('SET SESSION AUTHORIZATION authenticator;SET ROLE authenticated');
+ // An expected protected refusal aborts its transaction. Restore the savepoint
+ // under the same owner context before attempting session/role cleanup.
+ if(inTransaction)await db.exec('SAVEPOINT owner_call');
+ try{
+  const result=await fn();
+  if(inTransaction)await db.exec('RELEASE SAVEPOINT owner_call');
+  return result;
+ }catch(e){
+  if(inTransaction)await db.exec('ROLLBACK TO SAVEPOINT owner_call; RELEASE SAVEPOINT owner_call');
+  throw e;
+ }finally{await root()}
+}
+async function call(o,payload,request=null,inTransaction=false){return asOwner(o,async()=>(await one('SELECT c3_registry_pac_internal.native_profile_owner_decision_v1($1,$2::jsonb,$3::uuid) r',[o.ctx.context_digest,JSON.stringify(payload),request])).r,inTransaction)}
 async function prepare(o,listing=true){return asOwner(o,async()=>{const r=(await one('SELECT c3_registry_pac_internal.read_owner_profile_v3($1) r',[o.ctx.context_digest])).r;assert.equal(r.standing,'ACT');return (await one('SELECT c3_registry_pac_internal.native_profile_owner_decision_v1($1,$2::jsonb,NULL) r',[o.ctx.context_digest,JSON.stringify({action:'prepare',audience:contract.audience,fields:['display_label','about'],...(listing?{public_listing_intent:publicListingIntent()}:{}),expected_pac_key:r.expected_pac_key,expected_sha256:r.expected_sha256})])).r})}
 const body=(p,action,listing=true)=>{const payload={action,audience:contract.audience,fields:['display_label','about'],expected_pac_key:p.scope.pac_key,expected_sha256:p.scope.profile_state_sha256};return listing?publicListingDecision(payload,p,action):{...payload,scope_sha256:p.scope_sha256,expected_head:p.expected_head}};
 let sequence=100;const rid=()=> '00000000-0000-0000-0000-'+String(sequence++).padStart(12,'0');
@@ -93,7 +106,12 @@ assert.deepEqual((await db.query("SELECT * FROM measures_persistence_state WHERE
 await assert.rejects(()=>call(b,authBody,rid()));checks.push('Separate owner cannot adopt another source/version authorization');
 let bounded=await prepare(b,false);await call(b,body(bounded,'review',false),rid());
 await db.exec("BEGIN;UPDATE measures_persistence_state SET governed_state=jsonb_set(governed_state,'{expires_at}','\"2000-01-01T00:00:00Z\"') WHERE environment_key='env_2' AND governed_state->>'action'='review'");
-try{bounded=await prepare(b,false);await assert.rejects(()=>call(b,body(bounded,'approve',false),rid()))}finally{await root();await db.exec('ROLLBACK')}
+try{
+ const expired=await one("SELECT count(*)::int n FROM measures_persistence_state WHERE environment_key='env_2' AND governed_state->>'action'='review' AND governed_state->>'expires_at'='2000-01-01T00:00:00Z'");
+ assert.equal(expired.n,1,'exact expired private review fixture');
+ bounded=await prepare(b,false);
+ await assert.rejects(()=>call(b,body(bounded,'approve',false),rid(),true),e=>e.code==='42501'&&e.message==='profile_review_authority_expired_or_changed');
+}finally{await db.exec('ROLLBACK');await root()}
 checks.push('Legacy bounded private-review expiry still refuses approval after provider renewal');
 prepared=await prepare(b);for(const action of ['review','approve','authorize']){await call(b,body(prepared,action),rid());prepared=await prepare(b)}
 assert.equal((await page()).cards.length,2);checks.push('Two independently scoped owners use the same contract and registered reader');
