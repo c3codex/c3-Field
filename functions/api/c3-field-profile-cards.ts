@@ -8,7 +8,7 @@ export const onRequestGet:PagesFunction<FieldWebPacEnv>=async({request,env})=>{
  const url=new URL(request.url),after=url.searchParams.get('after')||''
  const answer=(body:unknown,status=200)=>{const response=new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8'}});response.headers.set('cache-control','no-store');response.headers.set('referrer-policy','no-referrer');return response}
  if(!['c3field.online','www.c3field.online'].includes(url.hostname))return answer({standing:'DNR'},404)
- if([...url.searchParams.keys()].some(k=>k!=='after')||url.searchParams.getAll('after').length>1||after.length>200)return answer({standing:'DNR',reason:'bounded_profile_page_required'},400)
+ if([...url.searchParams.keys()].some(k=>k!=='after')||url.searchParams.getAll('after').length>1||(after!==''&&!/^profile_[a-f0-9]{64}$/.test(after)))return answer({standing:'DNR',reason:'bounded_profile_page_required'},400)
  try{
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return answer({standing:'HLD'},503)
   const response=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/read_registered_profile_cards_v1',{

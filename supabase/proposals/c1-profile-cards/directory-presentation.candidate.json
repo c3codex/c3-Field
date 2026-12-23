@@ -6,7 +6,7 @@
   "frontend_invention": false,
   "profile_card_directory": {
     "contract_key": "c1_profile_card_encounter_v1",
-    "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30"
+    "contract_sha256": "e6595e9b522bc1fb8c0ca03feee421a6a24939b6340351f7642e7dafb16349f9"
   },
   "source_policy": "current_exact_SRC1_authorized_selected_fields_only",
   "qualification": "C1_source_verified_C2_passage_held",

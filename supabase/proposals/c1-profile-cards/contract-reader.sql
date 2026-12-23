@@ -10,6 +10,9 @@ BEGIN
  IF c->>'contract' IS DISTINCT FROM 'universal_profile_card_v1'
  OR c->>'audience' IS DISTINCT FROM 'c3field_connect_canopy'
  OR c->>'access_scope' IS DISTINCT FROM 'public' OR c->>'discoverability' IS DISTINCT FROM 'listed'
+ OR c->>'consent_protocol' IS DISTINCT FROM 'public_profile_card_listing_v1'
+ OR c->>'authorization_lifetime' IS DISTINCT FROM 'continuing_while_qualified'
+ OR c->>'public_identifiers' IS DISTINCT FROM 'scoped_opaque_handle_and_selected_card_digest'
  OR c->>'qualification' IS DISTINCT FROM 'C1_source_verified_C2_passage_held'
  THEN RAISE insufficient_privilege;END IF;
  f:=public.free_resolve_pac_encounter_v1(c->>'free_call_key',c->>'selector_type',c->>'selector_value');

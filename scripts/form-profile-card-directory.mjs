@@ -6,7 +6,7 @@ const db=new PGlite();
 try{
  const hash=async v=>(await db.query("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') h",[JSON.stringify(v)])).rows[0].h;
  const key='c1me_universal_profile_card_directory_webpac_v1';
- const contract={...JSON.parse(read(p+'contract.candidate.json')).contract,receiving_pac_key:key,receiving_envpac_key:evidence.receiving_root.envpac_key};
+ const contract={...JSON.parse(read(p+'contract.candidate.json')).contract,receiving_pac_key:key,receiving_envpac_key:evidence.receiving_root.envpac_key,consent_protocol:'public_profile_card_listing_v1',authorization_lifetime:'continuing_while_qualified',public_identifiers:'scoped_opaque_handle_and_selected_card_digest'};
  const contract_sha256=await hash(contract);
  const projection={canonical_host:'c3field.online',canonical_path:'/connect',authority_effect:'none',release_state:'public',frontend_invention:false,
   profile_card_directory:{contract_key:'c1_profile_card_encounter_v1',contract_sha256},

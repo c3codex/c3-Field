@@ -15,15 +15,15 @@ export default function UniversalProfileCards(){
    if(!page)throw Error('held')
    if(!alive.current||controller.signal.aborted)return
    // Treat a later change to a visible card as a refresh, never duplicate identity.
-   setCards(previous=>after?[...new Map([...previous,...page.cards].map(c=>[c.pac_key,c])).values()]:page.cards)
+   setCards(previous=>after?[...new Map([...previous,...page.cards].map(c=>[c.public_handle,c])).values()]:page.cards)
    setCursor(page.next_cursor);setNotice(page.cards.length?'':'No profiles are available to encounter.')
   }catch{if(alive.current&&!controller.signal.aborted){setCards([]);setCursor(null);setNotice('Profiles are temporarily unavailable.')}}
   finally{if(alive.current&&!controller.signal.aborted)setBusy(false)}
  }
  useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false;request.current?.abort()}},[])
  return <section aria-label="Participant profiles" aria-busy={busy}>
-  <p>Profiles shared by their participants. C2 progression remains held.</p>
-  {cards.map(({pac_key,card})=><article key={pac_key} className="c3-profile-card">
+  <p>Profiles shared by their participants. Refresh rechecks current listings. Public copies already viewed or saved cannot be recalled. C2 progression remains held.</p>
+  {cards.map(({public_handle,card})=><article key={public_handle} className="c3-profile-card">
    {card.picture&&<img src={'data:image/webp;base64,'+card.picture.bytes_base64} width={card.picture.width} height={card.picture.height} alt="" loading="lazy"/>}
    <h3>{card.display_label}</h3>{card.about&&<p>{card.about}</p>}{card.interests&&<p>{card.interests}</p>}
    {card.location_region&&<p>{card.location_region}</p>}{card.open_to?.length?<p>Open to {card.open_to.join(', ')}</p>:null}

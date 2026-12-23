@@ -45,5 +45,8 @@
   "formation_plan": "supabase/proposals/c1-profile-cards/directory-formation-plan.json",
   "presentation_source": "supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
   "presented_document": "supabase/proposals/c1-profile-cards/directory-pac.presented.candidate.json",
-  "formation_identity": "supabase/proposals/c1-profile-cards/directory-formation-identity.json"
+  "formation_identity": "supabase/proposals/c1-profile-cards/directory-formation-identity.json",
+  "public_consent_protocol": "public_profile_card_listing_v1",
+  "authorization_lifetime": "continuing_while_qualified_requires_explicit_contract_admission",
+  "review_response": "docs/qualification/c1-profile-cards/KARIO-REVIEW-RESPONSE.md"
 }

@@ -7,7 +7,7 @@
     "Unadmitted directory contract refuses",
     "Mismatched contract/source binding refuses",
     "Withdrawn owner decision disappears immediately on resolution",
-    "Expired authorization refuses",
+    "Undeclared bounded expiry cannot substitute for the continuing public contract",
     "Source changed after authorization refuses",
     "Revoked source owner grant refuses",
     "Withdrawn PAC projection refuses",

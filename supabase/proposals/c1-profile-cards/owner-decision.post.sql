@@ -7,12 +7,12 @@ CREATE OR REPLACE FUNCTION c3_registry_pac_internal.native_profile_owner_decisio
 AS $function$
 DECLARE o jsonb;r jsonb;profile jsonb;personal jsonb;card jsonb:='{}';scope_v jsonb;h jsonb;
  fields_v jsonb;field_v text;hash_v text;key_v text;request_hash text;prior public.measures_persistence_state%ROWTYPE;
- contract_v jsonb;contract_hash text;free_v jsonb;
+ contract_v jsonb;contract_hash text;free_v jsonb;intent_v jsonb;public_v boolean:=false;
  action_v text;grant_hash text;old_action text;old_hash text;
 BEGIN
  IF current_user<>'c3_registry_operator_disposition_writer_v2' OR session_user<>'authenticator'
  OR current_setting('role')<>'authenticated' OR jsonb_typeof(p) IS DISTINCT FROM 'object'
- OR octet_length(p::text)>16384 OR p-ARRAY['action','fields','audience','expected_pac_key','expected_sha256','scope_sha256','expected_head']<>'{}'::jsonb
+ OR octet_length(p::text)>16384 OR p-ARRAY['action','fields','audience','expected_pac_key','expected_sha256','scope_sha256','expected_head','public_listing_intent']<>'{}'::jsonb
  OR p->>'action' IS NULL OR p->>'action' NOT IN ('prepare','review','approve','authorize','withdraw')
  THEN RAISE EXCEPTION 'native_profile_owner_decision_scope_required' USING ERRCODE='42501';END IF;
  o:=c3_registry_pac_internal.provider_owner_context_v1();
@@ -23,6 +23,7 @@ BEGIN
  IF r->>'standing' IS DISTINCT FROM 'ACT' OR r->'private_only' IS DISTINCT FROM 'true'::jsonb
  THEN RAISE EXCEPTION 'native_private_profile_required' USING ERRCODE='42501';END IF;
  action_v:=p->>'action';
+ public_v:=p ? 'public_listing_intent';
  h:=c3_registry_pac_internal.encounter_head_v1('profile_projection',o->>'env_key');
  IF action_v='withdraw' THEN
   IF h->>'head' IS NULL OR h->>'scope_sha256' IS DISTINCT FROM p->>'scope_sha256'
@@ -50,23 +51,39 @@ BEGIN
     END IF;
    ELSE card:=card||jsonb_build_object(field_v,personal->field_v);END IF;
   END LOOP;
+  IF public_v THEN
   free_v:=c3_registry_pac_internal.profile_card_contract_v1();
   contract_v:=free_v->'contract';contract_hash:=free_v->>'contract_sha256';
+  intent_v:=jsonb_build_object('protocol','public_profile_card_listing_v1','contract_key','c1_profile_card_encounter_v1',
+   'access_scope','public','discoverability','listed','authorization_lifetime','continuing_while_qualified','contract_sha256',contract_hash);
+  IF jsonb_typeof(p->'public_listing_intent') IS DISTINCT FROM 'object'
+   OR (action_v='prepare' AND (p->'public_listing_intent' IS DISTINCT FROM intent_v AND p->'public_listing_intent' IS DISTINCT FROM intent_v-'contract_sha256'))
+   OR (action_v<>'prepare' AND p->'public_listing_intent' IS DISTINCT FROM intent_v)
+  THEN RAISE EXCEPTION 'explicit_current_public_listing_intent_required' USING ERRCODE='42501';END IF;
   scope_v:=jsonb_build_object('scope_key','profile_projection','pac_key',r->>'expected_pac_key',
    'profile_state_sha256',r->>'expected_sha256','audience','c3field_connect_canopy','target_envpac_key',contract_v->>'receiving_envpac_key',
    'fields',fields_v,'card_contract','universal_profile_card_v1','contract_sha256',contract_hash,
-   'access_scope','public','discoverability','listed','card',card,
+   'access_scope','public','discoverability','listed','public_listing_intent',intent_v,
+   'authorization_lifetime','continuing_while_qualified','consent_protocol','public_profile_card_listing_v1','card',card,
    'card_sha256',encode(sha256(convert_to(card::text,'UTF8')),'hex'),
    'receiver_parity','C1_source_verified_C2_passage_held','projection_executed',false,'authority_effect','none');
+  ELSE
+  scope_v:=jsonb_build_object('scope_key','profile_projection','pac_key',r->>'expected_pac_key',
+   'profile_state_sha256',r->>'expected_sha256','audience','c3field_connect_canopy','target_envpac_key','c3envpac_c2me_v0_1',
+   'fields',fields_v,'card_contract','proposed_profile_card_v1','card',card,
+   'card_sha256',encode(sha256(convert_to(card::text,'UTF8')),'hex'),
+   'receiver_parity','OPEN_until_C2','projection_executed',false,'authority_effect','none');
+  END IF;
   hash_v:=encode(sha256(convert_to(scope_v::text,'UTF8')),'hex');
  END IF;
+ public_v:=scope_v->>'consent_protocol' IS NOT DISTINCT FROM 'public_profile_card_listing_v1';
  SELECT encode(sha256(convert_to(to_jsonb(g)::text,'UTF8')),'hex') INTO STRICT grant_hash
  FROM public.c3_envpac_access_grant g WHERE grant_key=o->>'grant_key' FOR SHARE;
  IF action_v='prepare' THEN
   RETURN jsonb_build_object('standing','ACT','prepared',true,'scope',scope_v,'scope_sha256',hash_v,
    'expected_head',h->>'head','recorded_action',h->>'action','recorded_scope_sha256',h->>'scope_sha256',
    'authorization_current',coalesce(h->>'action'='authorize' AND h->>'scope_sha256'=hash_v
-    AND h->>'grant_fingerprint'=grant_hash AND (h->>'expires_at')::timestamptz>clock_timestamp(),false),
+    AND h->>'grant_fingerprint'=grant_hash AND (public_v OR (h->>'expires_at')::timestamptz>clock_timestamp()),false),
    'projection_executed',false,'authority_created',false);
  END IF;
  IF p_request IS NULL OR p->>'scope_sha256' IS DISTINCT FROM hash_v
@@ -83,7 +100,7 @@ BEGIN
  IF h->>'head' IS DISTINCT FROM p->>'expected_head' THEN RAISE EXCEPTION 'profile_decision_head_changed' USING ERRCODE='42501';END IF;
  old_action:=h->>'action';old_hash:=h->>'scope_sha256';
  IF action_v IN ('approve','authorize') AND (h->>'grant_fingerprint' IS DISTINCT FROM grant_hash
- OR coalesce((h->>'expires_at')::timestamptz,'-infinity'::timestamptz)<=clock_timestamp())
+ OR (NOT public_v AND coalesce((h->>'expires_at')::timestamptz,'-infinity'::timestamptz)<=clock_timestamp()))
  THEN RAISE EXCEPTION 'profile_review_authority_expired_or_changed' USING ERRCODE='42501';END IF;
  IF (action_v='approve' AND (old_action IS DISTINCT FROM 'review' OR old_hash IS DISTINCT FROM hash_v))
  OR (action_v='authorize' AND (old_action IS DISTINCT FROM 'approve' OR old_hash IS DISTINCT FROM hash_v))
@@ -93,7 +110,8 @@ BEGIN
  VALUES(key_v,'native_personal_pac_decision_v1',o->>'env_key','current_state_provider_encounter:'||p_request::text,
  'native_current_state_decision',jsonb_build_object('scope_key','profile_projection','scope',scope_v,'scope_sha256',hash_v,
  'action',action_v,'owner_subject_key',o->>'subject_key','envpac_key',o->>'envpac_key','grant_fingerprint',grant_hash,
- 'expires_at',o->>'expires_at','request_sha256',request_hash),hash_v,
+ 'expires_at',CASE WHEN public_v THEN NULL ELSE o->>'expires_at' END,'request_sha256',request_hash)
+ ||CASE WHEN public_v THEN jsonb_build_object('authorization_lifetime','continuing_while_qualified','decision_session_expires_at',o->>'expires_at') ELSE '{}'::jsonb END,hash_v,
  jsonb_build_object('session_key',o->>'session_key','grant_key',o->>'grant_key','current_state_key',o->>'current_state_key'),
  jsonb_build_object('owner_subject_key',o->>'subject_key'),jsonb_build_object('predecessor',h->>'head'),'recorded',current_user);
  PERFORM c3_registry_pac_internal.provider_owner_context_v1();

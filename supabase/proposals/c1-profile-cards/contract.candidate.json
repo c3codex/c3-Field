@@ -11,7 +11,10 @@
     "audience": "c3field_connect_canopy",
     "access_scope": "public",
     "discoverability": "listed",
-    "qualification": "C1_source_verified_C2_passage_held"
+    "qualification": "C1_source_verified_C2_passage_held",
+    "consent_protocol": "public_profile_card_listing_v1",
+    "authorization_lifetime": "continuing_while_qualified",
+    "public_identifiers": "scoped_opaque_handle_and_selected_card_digest"
   },
-  "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30"
+  "contract_sha256": "e6595e9b522bc1fb8c0ca03feee421a6a24939b6340351f7642e7dafb16349f9"
 }
