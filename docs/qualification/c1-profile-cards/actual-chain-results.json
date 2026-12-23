@@ -1,0 +1,31 @@
+{
+  "scope": "Actual recovered FREE, native ProfilePAC postread, owner reader, decision-head and changed owner-consent bodies in catalog-shaped isolation; provider authentication context remains synthetic; no hosted/native acceptance",
+  "passed": true,
+  "checks": [
+    "Consent integration works without broad Registry SELECT or generic FREE EXECUTE grants to the writer",
+    "Actual recovered FREE resolves the registered directory fixture with model/current/accrual lineage",
+    "Qualified native source without exact public-card consent remains undisclosed",
+    "Authenticated callers cannot bypass the owner gateway or invoke the service-only directory adapter directly",
+    "Stale pre-review client protocol preserves bounded private decisions and cannot create a public listing",
+    "Actual native owner reader and changed consent receiver prepare exact C1 public scope from the registered contract",
+    "Omitting explicit public intent cannot commit even a freshly prepared public scope",
+    "Missing or mismatched public scope, lifetime, protocol and exact registered contract identity refuse protected consent",
+    "Actual consent receiver refuses approval without exact prior review",
+    "Review, approval, authorization and exact retry use the actual persistent decision/head functions",
+    "Actual FREE + native ProfilePAC postread + actual owner authorization resolve only selected fields",
+    "Browser session expiry retains continuing qualified consent while refusing new decisions from expired invocation",
+    "Renewed owner session recognizes persistent exact listing without new review or founding confirmation",
+    "Public protocol and renewal leave every old private receipt and bounded expiry byte-equivalent",
+    "Separate owner cannot adopt another source/version authorization",
+    "Legacy bounded private-review expiry still refuses approval after provider renewal",
+    "Two independently scoped owners use the same contract and registered reader",
+    "Fresh authenticated withdrawal needs no listing re-consent and remains available while public contract is held",
+    "Actual withdrawal head removes only its owner card on subsequent FREE resolution",
+    "Old authorization retry cannot revive a withdrawn decision",
+    "Actual native source-integrity verifier refuses tampered registered content",
+    "Actual FREE refuses tampered directory projection",
+    "Actual FREE refuses missing registered CURRENT/accrual lineage",
+    "Unqualified source grant is not replaced by public directory standing",
+    "All encounters retain source CURRENT; only the seeded directory registration accrual exists"
+  ]
+}

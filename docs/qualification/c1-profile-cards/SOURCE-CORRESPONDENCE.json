@@ -1,0 +1,30 @@
+[
+  {
+    "schema": "c3_registry_pac_internal",
+    "name": "encounter_head_v1",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,c3_registry_owner_decision_writer_v1=X/postgres,c3_registry_owner_grant_issuer_v3=X/postgres,c3_registry_operator_disposition_writer_v2=X/postgres}",
+    "recovered_definition_sha256": "58072ebfb630f142512e798baffad969eed8f61d5775923bdb38545dac134be8"
+  },
+  {
+    "schema": "c3_registry_pac_internal",
+    "name": "native_profile_owner_decision_v1",
+    "owner": "c3_registry_operator_disposition_writer_v2",
+    "acl": "{c3_registry_operator_disposition_writer_v2=X/c3_registry_operator_disposition_writer_v2}",
+    "recovered_definition_sha256": "c741cd8f7d4d64cefa6635d4af3a1bf4c456bd598c481a0b9d228ae24606598f"
+  },
+  {
+    "schema": "public",
+    "name": "free_resolve_pac_encounter_v1",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}",
+    "recovered_definition_sha256": "c716c5baad67918b739bb4690068f11ef8ef799f9c9e09a020afc6b213322595"
+  },
+  {
+    "schema": "c3_registry_pac_internal",
+    "name": "native_profile_postread_v1",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,c3_registry_native_profile_writer_v1=X/postgres,c3_registry_owner_decision_writer_v1=X/postgres,c3_registry_pac_writer_v1=X/postgres,c3_registry_native_profile_writer_v2=X/postgres,c3_registry_native_profile_reader_v3=X/postgres}",
+    "recovered_definition_sha256": "8bf361bc1fa3dcd4c18241e9c3d73a95296df4f23812abad6a8df990f7531e5a"
+  }
+]
