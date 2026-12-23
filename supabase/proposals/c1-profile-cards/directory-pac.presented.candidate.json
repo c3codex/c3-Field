@@ -4,7 +4,7 @@
   "pac_type": "c3WebPac",
   "version": "v1",
   "standing": "registered_complete",
-  "custody_uri": "github_file:c3codex/c3-Field@805903f861e868f21b8e96eab3e976ef3fd77c9d:supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
+  "custody_uri": "github_file:c3codex/c3-Field@6ec4cf82c4391fd3182a0332c2bb831f033b4412:supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
   "source_authority": "measures_of_inanna",
   "schema_key": "pac_schema_c3webpac_v1_1",
   "architecture_version": "v1.1",
@@ -30,12 +30,12 @@
       "Relationship",
       "Persistence"
     ],
-    "source_runtime_commit": "734b4a0d2d042b501c0638b4d85c5db6b705d104",
-    "formation_source_commit": "805903f861e868f21b8e96eab3e976ef3fd77c9d",
+    "source_runtime_commit": "f3fffaa0fae7485b48d0c9a434e7f6d7a8494da1",
+    "formation_source_commit": "6ec4cf82c4391fd3182a0332c2bb831f033b4412",
     "participant_ownership_transferred": false,
     "participant_sources_embedded": false,
     "C2_authorized": false,
-    "projection_source_raw_sha256": "809c99929da27aae9a79f3de114591400fe41d0f0c023e74b84cc5d532518469",
+    "projection_source_raw_sha256": "04460f3d7bf50134ed84a9c5b7dcf4041729e7c5463c79c48050a53234984e48",
     "qualification": "C1_source_verified_C2_passage_held"
   },
   "model_bindings": [
@@ -54,9 +54,9 @@
       "required": true,
       "custody_provider": "github",
       "custody_identifier": "c3codex/c3-Field",
-      "custody_location": "github_file:c3codex/c3-Field@805903f861e868f21b8e96eab3e976ef3fd77c9d:supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
+      "custody_location": "github_file:c3codex/c3-Field@6ec4cf82c4391fd3182a0332c2bb831f033b4412:supabase/proposals/c1-profile-cards/directory-presentation.candidate.json",
       "integrity_algorithm": "sha256",
-      "integrity_value": "809c99929da27aae9a79f3de114591400fe41d0f0c023e74b84cc5d532518469",
+      "integrity_value": "04460f3d7bf50134ed84a9c5b7dcf4041729e7c5463c79c48050a53234984e48",
       "release_scope": "registered",
       "metadata": {
         "canonical_host": "c3field.online",
@@ -66,7 +66,7 @@
         "frontend_invention": false,
         "profile_card_directory": {
           "contract_key": "c1_profile_card_encounter_v1",
-          "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30"
+          "contract_sha256": "e6595e9b522bc1fb8c0ca03feee421a6a24939b6340351f7642e7dafb16349f9"
         },
         "source_policy": "current_exact_SRC1_authorized_selected_fields_only",
         "qualification": "C1_source_verified_C2_passage_held",
@@ -111,13 +111,13 @@
         "frontend_invention": false,
         "profile_card_directory": {
           "contract_key": "c1_profile_card_encounter_v1",
-          "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30"
+          "contract_sha256": "e6595e9b522bc1fb8c0ca03feee421a6a24939b6340351f7642e7dafb16349f9"
         },
         "source_policy": "current_exact_SRC1_authorized_selected_fields_only",
         "qualification": "C1_source_verified_C2_passage_held",
         "C2_authorized": false
       },
-      "projection_sha256": "71f6bd573fc1f1f8a12fe812773d9230c567abc4eeb768b3be369bd8ee01ba93"
+      "projection_sha256": "17042a1007287a924ef7a74da275790d0ddbd8e16345044ab255dc23b2d22079"
     }
   ]
 }
