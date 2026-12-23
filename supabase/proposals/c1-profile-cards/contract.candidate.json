@@ -3,8 +3,8 @@
   "standing": "candidate_not_admitted",
   "contract": {
     "contract": "universal_profile_card_v1",
-    "receiving_pac_key": null,
-    "receiving_envpac_key": null,
+    "receiving_pac_key": "c1me_universal_profile_card_directory_webpac_v1",
+    "receiving_envpac_key": "c3envpac_c1me_v0_1",
     "free_call_key": "c3_public_webpac_encounter",
     "selector_type": "encounter",
     "selector_value": "c1_profile_card_directory",
@@ -12,5 +12,6 @@
     "access_scope": "public",
     "discoverability": "listed",
     "qualification": "C1_source_verified_C2_passage_held"
-  }
+  },
+  "contract_sha256": "30f7571948bd4bb18e4b81f7b635784e91d795a49b6df3b47f548cba146a4b30"
 }

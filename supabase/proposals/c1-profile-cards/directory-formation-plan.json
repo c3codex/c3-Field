@@ -1,0 +1,26 @@
+{
+  "standing": "formation_candidate_not_admitted",
+  "candidate_pac_key": "c1me_universal_profile_card_directory_webpac_v1",
+  "envpac_key": "c3envpac_c1me_v0_1",
+  "schema_key": "pac_schema_c3webpac_v1_1",
+  "architecture_version": "v1.1",
+  "source_runtime_commit": "734b4a0d2d042b501c0638b4d85c5db6b705d104",
+  "source_authority": "measures_of_inanna",
+  "owner_subject_type": "system",
+  "owner_subject_key": "c3_field",
+  "owner_environment_key": "env_c3_community_connect",
+  "custodian_subject_type": "system",
+  "custodian_subject_key": "c3_field",
+  "proposed_relation_role": "profile_card_directory_only",
+  "source_semantics": "Shared source/system directory encounter; each participant ProfilePAC and exact active SRC1 authorization remain independently held",
+  "proposed_design_reuse": {
+    "pac_key": "c1me_current_state_connect_app_experience_designpac_v2",
+    "registration_sha256": "cec185a616e7bc2bb9abb60763aa20119fe83681aa77332310449f345ceb4484",
+    "standing": "reuse_proposed_for_review_not_new_design_authority"
+  },
+  "existing_personal_composition_replaced": false,
+  "participant_members_embedded": false,
+  "participant_custody_transferred": false,
+  "C2_authorized": false,
+  "formation_rule": "Resolve exact revision and source hashes at admission; all effective/released/registered states in the later presented document are intended postconditions, not present standing"
+}

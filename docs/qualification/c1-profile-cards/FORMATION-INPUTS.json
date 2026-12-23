@@ -18,7 +18,7 @@
     "selector_value": "c1_profile_card_directory"
   },
   "admission_inputs_to_resolve": [
-    "Exact shared-directory PAC identity, source/schema and qualified relationship to the receiving C1 environment",
+    "Independent review/native acceptance of the proposed shared-directory PAC, its existing C1 schema and receiving-root correspondence",
     "Admitted universal contract identity/version/hash and exact matching registered FREE snapshot",
     "Applicable independent review and exact target-bound installation/deployment authority"
   ],
@@ -38,5 +38,9 @@
   },
   "custody_rule": "Repository holds source and qualification evidence; Registry establishes standing; CanCom carries references and returns; Drive delivery copies are supplemental transfer history only",
   "C2_authorized": false,
-  "production_effects": 0
+  "production_effects": 0,
+  "proposed_directory_pac_key": "c1me_universal_profile_card_directory_webpac_v1",
+  "applicable_schema_reference": "pac_schema_c3webpac_v1_1",
+  "formation_plan": "supabase/proposals/c1-profile-cards/directory-formation-plan.json",
+  "presentation_source": "supabase/proposals/c1-profile-cards/directory-presentation.candidate.json"
 }
