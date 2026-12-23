@@ -1,7 +1,7 @@
 {
   "base_commit": "a3818a6dd4276c4c5cee543c79a2f229beff5ab9",
   "version": 4,
-  "status": "review_corrected_candidate_formation_rebuild_pending",
+  "status": "review_corrected_source_formation_rebuild_pending",
   "checks": {
     "reader_installer_recovery": 23,
     "actual_function_integration": 24,
@@ -15,6 +15,7 @@
   "live_readback": "DNR_registered_snapshot_not_resolved_contract_absent_adapter_uninstalled",
   "native_ui_overlay": "prepared_not_integrated_into_later_target_assembly",
   "files": {
+    ".gitattributes": "bba035a79d6dcd291dab5ed87351c1261fddfe515dab6bcee44b53b3da0ebaa4",
     "docs/qualification/c1-profile-cards/FORMATION-INPUTS.json": "d3ac7dabdd14d8a1aaa264b8882b31ebde84e411540c6c27eae951547e5376c3",
     "docs/qualification/c1-profile-cards/KARIO-REVIEW-36fe0fa3.md": "0ef718e5e68df3b5d8835485bacd16016e2c146929dd0eb8364f2d433c376429",
     "docs/qualification/c1-profile-cards/KARIO-REVIEW-CUSTODY.json": "281d91a0dcde26bcc9f8d228d4506cd282dc233d0236d45db2b06588d11b2a8c",
@@ -42,7 +43,7 @@
     "package-lock.json": "d1be400d6141818bfbdef80f4c99592403ee6e87cc2cacb6db6f05908bb49528",
     "package.json": "36e285edb941523bf7211d21e0c5b9af4fc38969d1d4e255cdbaa3fb20ebefce",
     "scripts/build-profile-card-presented.mjs": "3c0d21f679b151fe4805fb5fbf21cadfefdbd1dac997d1dc03ef54377fb973f6",
-    "scripts/form-profile-card-directory.mjs": "41396881d9f710cb2a9946632e8e83bc0185b77eacffb0346d65561c4c87c26f",
+    "scripts/form-profile-card-directory.mjs": "e1c17da9529a1b6376f284112b86b2b11aeaf6541599234a132cc9cb13cadd46",
     "scripts/qualify-profile-card-chain.mjs": "54e8ead779993ccdf9cfadc725cafd5eac32b2aef51d6591a8872f47860070f8",
     "scripts/qualify-profile-card-formation.mjs": "1197ef6af3f3f652c5161ea00daeca64f03f874271ae0d6474fadbcc8ca0a83d",
     "scripts/qualify-profile-card-reader.mjs": "2835dcd28a570298efb65a43b7bd96ee3eca367a135326355157af4fde09a3b3",
@@ -61,7 +62,7 @@
     "supabase/proposals/c1-profile-cards/contract-reader.sql": "3ccab44ea863678bf059b0dad4acb768c5b2ec15e286e2369846d692a6889226",
     "supabase/proposals/c1-profile-cards/contract.candidate.json": "25e4d396a913147b5135a983b6dc961520c3f988b5870b2cafcd14b1e53b0e86",
     "supabase/proposals/c1-profile-cards/directory-formation-identity.json": "20a622017e9e12adc870f4e6e5b642e6a9c57337ad0892db10fc7c969c63e071",
-    "supabase/proposals/c1-profile-cards/directory-formation-plan.json": "5d3815455181d0cdebf565b04621b5d6d101397fea89ed0153b945bec46f011f",
+    "supabase/proposals/c1-profile-cards/directory-formation-plan.json": "ec9bbf0b0f85534ced975e72f76180e7b5d848f2e8fd6c24ed3f13cdb3128363",
     "supabase/proposals/c1-profile-cards/directory-pac.presented.candidate.json": "ceedebbab4cb1401454b8cec517719637233ad190882d40d97f8bb347f48966f",
     "supabase/proposals/c1-profile-cards/directory-presentation.candidate.json": "04460f3d7bf50134ed84a9c5b7dcf4041729e7c5463c79c48050a53234984e48",
     "supabase/proposals/c1-profile-cards/owner-consent.patch": "2f069bfbb13ca77f2b1081e1d3792d682510ffa0bed6878a6d837b891e448453",

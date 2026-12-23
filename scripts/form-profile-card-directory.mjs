@@ -1,4 +1,5 @@
 import{PGlite}from'@electric-sql/pglite';import{readFileSync,writeFileSync}from'node:fs';import{createHash}from'node:crypto';
+const runtimeRevision=process.argv[2];if(!/^[a-f0-9]{40}$/.test(runtimeRevision||''))throw Error('exact_runtime_source_revision_required');
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8'),write=(p,v)=>writeFileSync(new URL(p,root),JSON.stringify(v,null,2)+'\n');
 const q='docs/qualification/c1-profile-cards/',p='supabase/proposals/c1-profile-cards/';
 const evidence=JSON.parse(read(q+'formation-registry-readback.json'))[0].evidence;
@@ -14,7 +15,7 @@ try{
  write(p+'contract.candidate.json',{process_key:'c1_profile_card_encounter_v1',standing:'candidate_not_admitted',contract,contract_sha256});
  write(p+'directory-presentation.candidate.json',projection);
  const entry={standing:'formation_candidate_not_admitted',candidate_pac_key:key,envpac_key:evidence.receiving_root.envpac_key,schema_key:evidence.current_shared_source.schema,
-  architecture_version:evidence.current_shared_source.architecture_version,source_runtime_commit:'734b4a0d2d042b501c0638b4d85c5db6b705d104',
+  architecture_version:evidence.current_shared_source.architecture_version,source_runtime_commit:runtimeRevision,
   source_authority:evidence.current_shared_source.source_authority,owner_subject_type:evidence.current_shared_source.owner_type,owner_subject_key:evidence.current_shared_source.owner_key,
   owner_environment_key:evidence.current_shared_source.owner_env,custodian_subject_type:evidence.receiving_root.custodian_type,custodian_subject_key:evidence.receiving_root.custodian_key,
   proposed_relation_role:'profile_card_directory_only',source_semantics:'Shared source/system directory encounter; each participant ProfilePAC and exact active SRC1 authorization remain independently held',
