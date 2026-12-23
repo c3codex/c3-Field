@@ -1,10 +1,14 @@
 {
   "base_commit": "a3818a6dd4276c4c5cee543c79a2f229beff5ab9",
   "version": 5,
-  "status": "independent_review_corrections_locally_qualified_native_admission_and_rereview_pending",
+  "status": "HLD_failed_private_expiry_regression_fixture_cleanup",
   "checks": {
     "reader_installer_recovery": 23,
-    "actual_function_integration": 15,
+    "actual_function_integration": {
+      "status": "failed",
+      "completed_checks": 15,
+      "error": "25P02 fixture role reset before transaction rollback"
+    },
     "formation": 11,
     "http_data_and_consent_protocol": 14
   },
@@ -68,7 +72,8 @@
     "supabase/proposals/c1-profile-cards/owner-consent.patch": "2f069bfbb13ca77f2b1081e1d3792d682510ffa0bed6878a6d837b891e448453",
     "supabase/proposals/c1-profile-cards/owner-decision.post.sql": "d26269acb687bf95f299155fdce5a382d067d8b8ce38a20b9cc5622ef3c4cef9",
     "supabase/proposals/c1-profile-cards/owner-decision.pre.sql": "c741cd8f7d4d64cefa6635d4af3a1bf4c456bd598c481a0b9d228ae24606598f",
-    "supabase/proposals/c1-profile-cards/reader.sql": "0f42341a119096075fd8859b40b8ae120e8b7088c46f67a80d33d0f5d62c58d1"
+    "supabase/proposals/c1-profile-cards/reader.sql": "0f42341a119096075fd8859b40b8ae120e8b7088c46f67a80d33d0f5d62c58d1",
+    "docs/qualification/c1-profile-cards/HANDOFF.md": "d08e9943cb526688980e0f79c1fdb941eb61dbe88bef07b76a3db9f54f29fd08"
   },
   "repository": "c3codex/c3-Field",
   "review_branch": "codex/c1-universal-profile-cards",
@@ -77,5 +82,8 @@
   "historical_reviewed_checks": 59,
   "consent_overlay_syntax": "passed",
   "public_lifetime": "explicit_continuing_proposal_requires_registered_contract_admission",
-  "public_metadata": "scoped_opaque_handle_and_selected_card_digest"
+  "public_metadata": "scoped_opaque_handle_and_selected_card_digest",
+  "current_qualification_passed": false,
+  "last_passing_actual_integration_before_added_regression": 24,
+  "handoff": "docs/qualification/c1-profile-cards/HANDOFF.md"
 }
