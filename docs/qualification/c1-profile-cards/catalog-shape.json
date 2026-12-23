@@ -1,0 +1,1109 @@
+{
+  "review": "CREATE OR REPLACE FUNCTION public.c3_pac_review_sha256_v1(p_pac_key text)\n RETURNS text\n LANGUAGE sql\n STABLE\n SET search_path TO 'public', 'extensions'\nAS $function$\n  select encode(\n    extensions.digest(\n      convert_to(public.c3_pac_review_payload_v1(p_pac_key)::text,'UTF8'),\n      'sha256'\n    ),\n    'hex'\n  );\n$function$\n",
+  "tables": {
+    "c3_pac": [
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "envpac_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_type",
+        "type": "text"
+      },
+      {
+        "name": "version",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "custody_uri",
+        "type": "text"
+      },
+      {
+        "name": "content_sha256",
+        "type": "text"
+      },
+      {
+        "name": "source_authority",
+        "type": "text"
+      },
+      {
+        "name": "is_effective",
+        "type": "bool"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "contract_key",
+        "type": "text"
+      },
+      {
+        "name": "architecture_version",
+        "type": "text"
+      },
+      {
+        "name": "custodian_subject_type",
+        "type": "text"
+      },
+      {
+        "name": "custodian_subject_key",
+        "type": "text"
+      },
+      {
+        "name": "custody_provider",
+        "type": "text"
+      },
+      {
+        "name": "authority_effect",
+        "type": "text"
+      },
+      {
+        "name": "release_state",
+        "type": "text"
+      },
+      {
+        "name": "execution_authority_state",
+        "type": "text"
+      },
+      {
+        "name": "formation_state",
+        "type": "text"
+      },
+      {
+        "name": "effective_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "supersedes_pac_key",
+        "type": "text"
+      },
+      {
+        "name": "superseded_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "return_evidence_required",
+        "type": "bool"
+      },
+      {
+        "name": "owner_subject_type",
+        "type": "text"
+      },
+      {
+        "name": "owner_subject_key",
+        "type": "text"
+      },
+      {
+        "name": "owner_environment_key",
+        "type": "text"
+      },
+      {
+        "name": "registration_protocol",
+        "type": "text"
+      },
+      {
+        "name": "registration_sha256",
+        "type": "text"
+      },
+      {
+        "name": "boundary_evaluation_key",
+        "type": "text"
+      },
+      {
+        "name": "registered_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "registrar_role_call_key",
+        "type": "text"
+      },
+      {
+        "name": "schema_key",
+        "type": "text"
+      }
+    ],
+    "c3_envpac": [
+      {
+        "name": "envpac_key",
+        "type": "text"
+      },
+      {
+        "name": "env_key",
+        "type": "text"
+      },
+      {
+        "name": "version",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "owner_subject_type",
+        "type": "text"
+      },
+      {
+        "name": "owner_subject_key",
+        "type": "text"
+      },
+      {
+        "name": "custodian_subject_type",
+        "type": "text"
+      },
+      {
+        "name": "custodian_subject_key",
+        "type": "text"
+      },
+      {
+        "name": "custody_uri",
+        "type": "text"
+      },
+      {
+        "name": "custody_provider",
+        "type": "text"
+      },
+      {
+        "name": "content_sha256",
+        "type": "text"
+      },
+      {
+        "name": "architecture_version",
+        "type": "text"
+      },
+      {
+        "name": "is_effective",
+        "type": "bool"
+      },
+      {
+        "name": "portable",
+        "type": "bool"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "effective_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "superseded_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_free_call": [
+      {
+        "name": "free_call_key",
+        "type": "text"
+      },
+      {
+        "name": "call_class",
+        "type": "text"
+      },
+      {
+        "name": "surface_class",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "requires_pac_snapshot",
+        "type": "bool"
+      },
+      {
+        "name": "requires_projection",
+        "type": "bool"
+      },
+      {
+        "name": "source_ref",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_pac_member": [
+      {
+        "name": "member_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "member_kind",
+        "type": "text"
+      },
+      {
+        "name": "member_role",
+        "type": "text"
+      },
+      {
+        "name": "source_object_key",
+        "type": "text"
+      },
+      {
+        "name": "custody_provider",
+        "type": "text"
+      },
+      {
+        "name": "custody_identifier",
+        "type": "text"
+      },
+      {
+        "name": "custody_location",
+        "type": "text"
+      },
+      {
+        "name": "runtime_uri",
+        "type": "text"
+      },
+      {
+        "name": "runtime_binding_key",
+        "type": "text"
+      },
+      {
+        "name": "integrity_algorithm",
+        "type": "text"
+      },
+      {
+        "name": "integrity_value",
+        "type": "text"
+      },
+      {
+        "name": "version",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "required",
+        "type": "bool"
+      },
+      {
+        "name": "release_scope",
+        "type": "text"
+      },
+      {
+        "name": "ordinal",
+        "type": "int4"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_pac_schema": [
+      {
+        "name": "schema_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_type",
+        "type": "text"
+      },
+      {
+        "name": "schema_version",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "is_active",
+        "type": "bool"
+      },
+      {
+        "name": "required_fields",
+        "type": "jsonb"
+      },
+      {
+        "name": "required_member_rules",
+        "type": "jsonb"
+      },
+      {
+        "name": "optional_member_rules",
+        "type": "jsonb"
+      },
+      {
+        "name": "required_relation_rules",
+        "type": "jsonb"
+      },
+      {
+        "name": "conditional_rules",
+        "type": "jsonb"
+      },
+      {
+        "name": "release_rules",
+        "type": "jsonb"
+      },
+      {
+        "name": "requires_c3_model_binding",
+        "type": "bool"
+      },
+      {
+        "name": "source_ref",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_environment": [
+      {
+        "name": "env_key",
+        "type": "text"
+      },
+      {
+        "name": "system_key",
+        "type": "text"
+      },
+      {
+        "name": "environment_name",
+        "type": "text"
+      },
+      {
+        "name": "environment_class",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "is_canonical",
+        "type": "bool"
+      },
+      {
+        "name": "is_active",
+        "type": "bool"
+      },
+      {
+        "name": "source_authority_ref",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "relational_circuit",
+        "type": "text"
+      },
+      {
+        "name": "current_pair",
+        "type": "text"
+      },
+      {
+        "name": "model_function",
+        "type": "text"
+      }
+    ],
+    "c3_profile_pac": [
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "profile_key",
+        "type": "text"
+      },
+      {
+        "name": "subject_type",
+        "type": "text"
+      },
+      {
+        "name": "subject_key",
+        "type": "text"
+      },
+      {
+        "name": "profile_class",
+        "type": "text"
+      },
+      {
+        "name": "display_label",
+        "type": "text"
+      },
+      {
+        "name": "visibility_scope",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_pac_relation": [
+      {
+        "name": "relation_key",
+        "type": "text"
+      },
+      {
+        "name": "source_pac_key",
+        "type": "text"
+      },
+      {
+        "name": "relation_type",
+        "type": "text"
+      },
+      {
+        "name": "target_kind",
+        "type": "text"
+      },
+      {
+        "name": "target_key",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_current_state": [
+      {
+        "name": "current_state_key",
+        "type": "text"
+      },
+      {
+        "name": "env_key",
+        "type": "text"
+      },
+      {
+        "name": "state_version",
+        "type": "int4"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "effective_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "superseded_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "formation_authority_ref",
+        "type": "text"
+      },
+      {
+        "name": "advance_disposition_ref",
+        "type": "text"
+      },
+      {
+        "name": "predecessor_current_state_key",
+        "type": "text"
+      },
+      {
+        "name": "is_current",
+        "type": "bool"
+      },
+      {
+        "name": "source_grammar_key",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_by",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "mutation_protocol",
+        "type": "text"
+      },
+      {
+        "name": "registrar_role_key",
+        "type": "text"
+      },
+      {
+        "name": "native_si_role_call_key",
+        "type": "text"
+      }
+    ],
+    "c3_current_accrual": [
+      {
+        "name": "accrual_key",
+        "type": "text"
+      },
+      {
+        "name": "idempotency_key",
+        "type": "text"
+      },
+      {
+        "name": "subject_type",
+        "type": "text"
+      },
+      {
+        "name": "subject_key",
+        "type": "text"
+      },
+      {
+        "name": "env_key",
+        "type": "text"
+      },
+      {
+        "name": "envpac_key",
+        "type": "text"
+      },
+      {
+        "name": "current_state_key",
+        "type": "text"
+      },
+      {
+        "name": "source_class",
+        "type": "text"
+      },
+      {
+        "name": "source_key",
+        "type": "text"
+      },
+      {
+        "name": "source_pac_key",
+        "type": "text"
+      },
+      {
+        "name": "relation_standing",
+        "type": "text"
+      },
+      {
+        "name": "evidence_ref",
+        "type": "text"
+      },
+      {
+        "name": "registrar_role_key",
+        "type": "text"
+      },
+      {
+        "name": "accrued_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "native_si_role_call_key",
+        "type": "text"
+      }
+    ],
+    "c3_free_pac_snapshot": [
+      {
+        "name": "free_snapshot_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "schema_key",
+        "type": "text"
+      },
+      {
+        "name": "free_call_key",
+        "type": "text"
+      },
+      {
+        "name": "encounter_key",
+        "type": "text"
+      },
+      {
+        "name": "surface_type",
+        "type": "text"
+      },
+      {
+        "name": "selector_type",
+        "type": "text"
+      },
+      {
+        "name": "selector_value",
+        "type": "text"
+      },
+      {
+        "name": "registration_sha256",
+        "type": "text"
+      },
+      {
+        "name": "projection_sha256",
+        "type": "text"
+      },
+      {
+        "name": "projection",
+        "type": "jsonb"
+      },
+      {
+        "name": "registrar_role_call_key",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "registered_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "superseded_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "my_owner_presentation_slot",
+        "type": "text"
+      }
+    ],
+    "c3_pac_model_binding": [
+      {
+        "name": "binding_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "circuit_key",
+        "type": "text"
+      },
+      {
+        "name": "env_key",
+        "type": "text"
+      },
+      {
+        "name": "relation_role",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "boundary_evaluation_key",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_envpac_access_grant": [
+      {
+        "name": "grant_key",
+        "type": "text"
+      },
+      {
+        "name": "envpac_key",
+        "type": "text"
+      },
+      {
+        "name": "subject_type",
+        "type": "text"
+      },
+      {
+        "name": "subject_key",
+        "type": "text"
+      },
+      {
+        "name": "relation_role",
+        "type": "text"
+      },
+      {
+        "name": "scope",
+        "type": "jsonb"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "granted_by_type",
+        "type": "text"
+      },
+      {
+        "name": "granted_by_key",
+        "type": "text"
+      },
+      {
+        "name": "granted_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "expires_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "revoked_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "evidence_ref",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      }
+    ],
+    "c3_pac_encounter_scope": [
+      {
+        "name": "scope_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "surface_type",
+        "type": "text"
+      },
+      {
+        "name": "encounter_key",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "boundary_evaluation_key",
+        "type": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "free_call_key",
+        "type": "text"
+      },
+      {
+        "name": "selector_type",
+        "type": "text"
+      },
+      {
+        "name": "selector_value",
+        "type": "text"
+      }
+    ],
+    "system_process_registry": [
+      {
+        "name": "id",
+        "type": "uuid"
+      },
+      {
+        "name": "process_key",
+        "type": "text"
+      },
+      {
+        "name": "process_family",
+        "type": "text"
+      },
+      {
+        "name": "title",
+        "type": "text"
+      },
+      {
+        "name": "status",
+        "type": "text"
+      },
+      {
+        "name": "source_path",
+        "type": "text"
+      },
+      {
+        "name": "authority_state",
+        "type": "text"
+      },
+      {
+        "name": "metadata",
+        "type": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "process_title",
+        "type": "text"
+      },
+      {
+        "name": "process_scope",
+        "type": "text"
+      },
+      {
+        "name": "process_status",
+        "type": "text"
+      },
+      {
+        "name": "authority_level",
+        "type": "text"
+      },
+      {
+        "name": "source_reference_set",
+        "type": "jsonb"
+      },
+      {
+        "name": "required_oar_type",
+        "type": "text"
+      },
+      {
+        "name": "requires_operator_confirm",
+        "type": "bool"
+      },
+      {
+        "name": "requires_preflight",
+        "type": "bool"
+      },
+      {
+        "name": "requires_oar1_closeout",
+        "type": "bool"
+      }
+    ],
+    "c3_pac_boundary_evaluation": [
+      {
+        "name": "evaluation_key",
+        "type": "text"
+      },
+      {
+        "name": "presented_pac_key",
+        "type": "text"
+      },
+      {
+        "name": "presented_pac_type",
+        "type": "text"
+      },
+      {
+        "name": "presented_registration_sha256",
+        "type": "text"
+      },
+      {
+        "name": "expected_envpac_key",
+        "type": "text"
+      },
+      {
+        "name": "owner_subject_type",
+        "type": "text"
+      },
+      {
+        "name": "owner_subject_key",
+        "type": "text"
+      },
+      {
+        "name": "owner_environment_key",
+        "type": "text"
+      },
+      {
+        "name": "notchazz_result",
+        "type": "text"
+      },
+      {
+        "name": "my_env_evidence_disposition",
+        "type": "text"
+      },
+      {
+        "name": "reason_code",
+        "type": "text"
+      },
+      {
+        "name": "unresolved",
+        "type": "jsonb"
+      },
+      {
+        "name": "observed_evidence",
+        "type": "jsonb"
+      },
+      {
+        "name": "evaluated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "measures_persistence_state": [
+      {
+        "name": "persistence_key",
+        "type": "text"
+      },
+      {
+        "name": "process_key",
+        "type": "text"
+      },
+      {
+        "name": "oar2_key",
+        "type": "text"
+      },
+      {
+        "name": "environment_key",
+        "type": "text"
+      },
+      {
+        "name": "object_key",
+        "type": "text"
+      },
+      {
+        "name": "object_type",
+        "type": "text"
+      },
+      {
+        "name": "governed_state",
+        "type": "jsonb"
+      },
+      {
+        "name": "source_sha256",
+        "type": "text"
+      },
+      {
+        "name": "evidence",
+        "type": "jsonb"
+      },
+      {
+        "name": "custody",
+        "type": "jsonb"
+      },
+      {
+        "name": "lineage",
+        "type": "jsonb"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "next_permitted_transition",
+        "type": "text"
+      },
+      {
+        "name": "persisted_by",
+        "type": "text"
+      },
+      {
+        "name": "persisted_at",
+        "type": "timestamptz"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamptz"
+      }
+    ],
+    "c3_pac_registration_receipt": [
+      {
+        "name": "registration_key",
+        "type": "text"
+      },
+      {
+        "name": "pac_key",
+        "type": "text"
+      },
+      {
+        "name": "boundary_evaluation_key",
+        "type": "text"
+      },
+      {
+        "name": "registration_sha256",
+        "type": "text"
+      },
+      {
+        "name": "registrar_role_call_key",
+        "type": "text"
+      },
+      {
+        "name": "source_oar2_ref",
+        "type": "text"
+      },
+      {
+        "name": "standing",
+        "type": "text"
+      },
+      {
+        "name": "registered_at",
+        "type": "timestamptz"
+      }
+    ]
+  }
+}

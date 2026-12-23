@@ -1,0 +1,28 @@
+--- a/src/c3_field_connect/NativeProfileDecisionPanel.tsx
++++ b/src/c3_field_connect/NativeProfileDecisionPanel.tsx
+@@ -8 +8 @@
+-type Prepared={standing:string;prepared:boolean;scope_sha256:string;expected_head:string|null;recorded_action?:string;recorded_scope_sha256?:string;authorization_current:boolean;scope:{card:Record<string,any>&{display_label:string};card_sha256:string;audience:string;pac_key:string;fields:string[]}}
++type Prepared={standing:string;prepared:boolean;scope_sha256:string;expected_head:string|null;recorded_action?:string;recorded_scope_sha256?:string;authorization_current:boolean;scope:{card:Record<string,any>&{display_label:string};card_sha256:string;audience:string;pac_key:string;fields:string[];card_contract:string;access_scope:string;discoverability:string}}
+@@ -11,2 +11,2 @@
+-// Persist owner decisions through the existing native ledger. This proposed
+-// card uses the shared component; receiving C2 parity and effects stay separate.
++// Persist exact public-listing consent through the existing native ledger.
++// FREE consumes the current scoped decision; C2 execution remains separate.
+@@ -29 +29 @@
+-  if(value.prepared!==true||value.scope?.pac_key!==baseline.key||value.scope?.audience!=='c3field_connect_canopy'||value.projection_executed!==false)throw Error('exact_saved_card_required')
++  if(value.prepared!==true||value.scope?.pac_key!==baseline.key||value.scope?.audience!=='c3field_connect_canopy'||value.projection_executed!==false||value.scope.card_contract!=='universal_profile_card_v1'||value.scope.access_scope!=='public'||value.scope.discoverability!=='listed')throw Error('exact_saved_card_required')
+@@ -47 +47 @@
+-   setNotice(value.action==='authorize'?'Owner authorization recorded. This profile has not been projected.':value.action==='withdraw'?'Owner authorization withdrawn. Private work and history remain.':'Exact saved-card decision recorded.')
++   setNotice(value.action==='authorize'?'Public listing authorized for this exact card. FREE can now resolve it; C2 passage remains held.':value.action==='withdraw'?'Owner authorization withdrawn. Private work and history remain.':'Exact saved-card decision recorded.')
+@@ -61 +61 @@
+-  <p>Proposed Connect Canopy card for c3field.online. This preview is private. Saving, reviewing and authorizing do not project it.</p>
++  <p>Universal Profile Card for the Connect pavilion. This preview is private. Authorizing the exact reviewed card permits its selected fields to be publicly browsed through FREE. Saving alone does not share it.</p>
+@@ -67 +67 @@
+-   <p>{prepared.authorization_current?'Authorized by you; not yet projected.':'Private; no current authorization for this exact card.'}</p>
++   <p>{prepared.authorization_current?'Public listing authorized for this exact card; FREE rechecks its standing when encountered.':'Private; no current authorization for this exact card.'}</p>
+@@ -71 +71 @@
+-    <button type="button" disabled={!same||prepared.recorded_action!=='approve'} onClick={()=>decide('authorize')}>Authorize for Connect Canopy</button>
++    <button type="button" disabled={!same||prepared.recorded_action!=='approve'} onClick={()=>decide('authorize')}>Authorize public Profile Card listing</button>
+@@ -74 +74 @@
+-   <p>You can remain private or return later. Receiving-card parity and actual projection are qualified in the separate C2 passage.</p>
++   <p>You can remain private, return later, or withdraw your listing. C1 source verification supports progression; C2 entry and execution remain held.</p>

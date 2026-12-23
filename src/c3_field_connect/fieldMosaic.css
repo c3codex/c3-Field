@@ -176,3 +176,7 @@
   outline-offset: 3px;
 }
 
+
+.c3-profile-card { padding: 1rem 0; border-bottom: 1px solid #8e7c58; overflow-wrap: anywhere; }
+.c3-profile-card img { width: 5rem; height: 5rem; object-fit: contain; }
+.c3-field-receiver-card { max-height: 85vh; overflow-y: auto; }

@@ -1,0 +1,15 @@
+[
+  {
+    "evidence": {
+      "contract_rows": 0,
+      "adapter_installed": false,
+      "existing_FREE_readback": {
+        "reason": "registered_snapshot_not_resolved",
+        "standing": "DNR",
+        "free_call_key": "c3_public_webpac_encounter"
+      },
+      "consent_writer_registry_select": false,
+      "consent_writer_generic_free_execute": false
+    }
+  }
+]

@@ -1,0 +1,83 @@
+import {PGlite} from '@electric-sql/pglite';import{readFileSync,writeFileSync}from'node:fs';import assert from'node:assert/strict';import{createHash}from'node:crypto';
+const db=new PGlite(),checks=[];const report={scope:'Actual candidate read adapter with synthetic registered FREE and native qualification test doubles; no production/native-provider qualification',passed:false,checks};
+try{
+await db.exec(`CREATE SCHEMA c3_registry_pac_internal;CREATE ROLE service_role;
+CREATE TABLE system_process_registry(process_key text,status text,authority_state text,metadata jsonb);
+CREATE TABLE c3_environment(env_key text,is_active boolean,is_canonical boolean,environment_class text,standing text);
+CREATE TABLE c3_envpac(envpac_key text,env_key text,owner_subject_type text,owner_subject_key text,is_effective boolean,standing text,superseded_at timestamptz,effective_at timestamptz);
+CREATE TABLE c3_pac(pac_key text,envpac_key text,pac_type text,registration_protocol text,is_effective boolean,superseded_at timestamptz,release_state text,owner_subject_type text,owner_subject_key text,owner_environment_key text,registration_sha256 text);
+CREATE TABLE c3_profile_pac(pac_key text,subject_type text,subject_key text,display_label text,metadata jsonb);
+CREATE TABLE c3_current_state(env_key text,is_current boolean,superseded_at timestamptz,standing text,effective_at timestamptz);
+CREATE TABLE c3_envpac_access_grant(envpac_key text,subject_type text,subject_key text,relation_role text,standing text,revoked_at timestamptz,granted_at timestamptz,expires_at timestamptz,metadata jsonb,scope jsonb);
+CREATE TABLE fixture_free(value jsonb);CREATE TABLE fixture_head(env text primary key,value jsonb);CREATE TABLE fixture_native(pac text primary key,qualified boolean);
+CREATE FUNCTION public.free_resolve_pac_encounter_v1(text,text,text) RETURNS jsonb LANGUAGE sql STABLE AS $$SELECT value FROM public.fixture_free$$;
+CREATE FUNCTION public.c3_pac_review_sha256_v1(text) RETURNS text LANGUAGE sql STABLE AS $$SELECT 'fixture_review'::text$$;
+CREATE FUNCTION c3_registry_pac_internal.native_profile_postread_v1(text) RETURNS jsonb LANGUAGE sql STABLE AS $$SELECT jsonb_build_object('standing',CASE WHEN qualified THEN 'ACT' ELSE 'HLD' END,'effective',qualified,'private_only',true) FROM public.fixture_native WHERE pac=$1$$;
+CREATE FUNCTION c3_registry_pac_internal.encounter_head_v1(text,text) RETURNS jsonb LANGUAGE sql STABLE AS $$SELECT value FROM public.fixture_head WHERE env=$2$$;
+INSERT INTO c3_environment VALUES('connect',true,true,'c1_connect_environment','governed_environment');
+INSERT INTO c3_envpac VALUES('connect_pac','connect','system','field',true,'effective',NULL,now());
+INSERT INTO system_process_registry VALUES('c1_profile_card_encounter_v1','active','operator_confirmed_registered','{"contract":{"contract":"universal_profile_card_v1","receiving_pac_key":"directory_webpac","receiving_envpac_key":"connect_pac","free_call_key":"existing_public_free","selector_type":"encounter","selector_value":"connect_cards","audience":"c3field_connect_canopy","access_scope":"public","discoverability":"listed","qualification":"C1_source_verified_C2_passage_held"}}');
+INSERT INTO fixture_free SELECT jsonb_build_object('standing','ACT','pac_key','directory_webpac','projection_sha256','fixture','snapshot',jsonb_build_object('profile_card_directory',jsonb_build_object('contract_key',process_key,'contract_sha256',encode(sha256(convert_to((metadata->'contract')::text,'UTF8')),'hex')))) FROM system_process_registry;
+CREATE FUNCTION fixture_authorize(k text) RETURNS void LANGUAGE plpgsql AS $$DECLARE p c3_pac%ROWTYPE;pr c3_profile_pac%ROWTYPE;g c3_envpac_access_grant%ROWTYPE;s jsonb;c jsonb;BEGIN
+ SELECT * INTO STRICT p FROM c3_pac WHERE pac_key=k;SELECT * INTO STRICT pr FROM c3_profile_pac WHERE pac_key=k;SELECT * INTO STRICT g FROM c3_envpac_access_grant WHERE envpac_key=p.envpac_key;
+ c:=jsonb_build_object('display_label',pr.display_label);
+ s:=jsonb_build_object('pac_key',k,'card_contract','universal_profile_card_v1','contract_sha256',(SELECT value#>>'{snapshot,profile_card_directory,contract_sha256}' FROM fixture_free),'target_envpac_key','connect_pac','audience','c3field_connect_canopy','access_scope','public','discoverability','listed','profile_state_sha256',encode(sha256(convert_to(jsonb_build_array(to_jsonb(p),to_jsonb(pr),c3_pac_review_sha256_v1(k))::text,'UTF8')),'hex'),'fields',jsonb_build_array('display_label'),'card',c,'card_sha256',encode(sha256(convert_to(c::text,'UTF8')),'hex'));
+ INSERT INTO fixture_head VALUES(p.owner_environment_key,jsonb_build_object('action','authorize','head','fixture_auth_'||k,'expires_at','2099-01-01T00:00:00Z','grant_fingerprint',encode(sha256(convert_to(to_jsonb(g)::text,'UTF8')),'hex'),'scope',s,'scope_sha256',encode(sha256(convert_to(s::text,'UTF8')),'hex'))) ON CONFLICT(env) DO UPDATE SET value=excluded.value;
+END$$;
+CREATE FUNCTION fixture_add(i integer) RETURNS void LANGUAGE plpgsql AS $$DECLARE k text:='profile_'||lpad(i::text,5,'0');e text:='env_'||i;p text:='envpac_'||i;o text:='owner_'||i;BEGIN
+ INSERT INTO c3_environment VALUES(e,true,false,'c3me_individual_environment','c1_connected');
+ INSERT INTO c3_envpac VALUES(p,e,'individual',o,true,'effective',NULL,now());
+ INSERT INTO c3_current_state VALUES(e,true,NULL,'c1_personal_environment',now());
+ INSERT INTO c3_pac VALUES(k,p,'ProfilePAC','src_native_v1',true,NULL,'private','individual',o,e,repeat('a',64));
+ INSERT INTO c3_profile_pac VALUES(k,'individual',o,'Participant '||i,'{"personalization":{"about":"private, unselected","private_note":"never expose"}}');
+ INSERT INTO c3_envpac_access_grant VALUES(p,'individual',o,'owner','active',NULL,now(),NULL,'{"owner_generation_protocol":"owner_grant_v2"}','{}');
+ INSERT INTO fixture_native VALUES(k,true);PERFORM fixture_authorize(k);
+END$$;SELECT fixture_add(1);`);
+await db.exec(readFileSync(new URL('../supabase/proposals/c1-profile-cards/reader.sql',import.meta.url),'utf8'));
+const page=async(after='',limit=25)=>(await db.query("SELECT public.read_registered_profile_cards_v1('existing_public_free','encounter','connect_cards',$1,$2) r",[after,limit])).rows[0].r;
+let r=await page();assert.equal(r.cards.length,1);assert.deepEqual(r.cards[0].card,{display_label:'Participant 1'});assert.equal(r.cards[0].C2_authorized,false);checks.push('One registered profile resolves only its explicitly authorized card; C2 stays held');
+const deny=async(name,sql,global=false)=>{await db.exec('BEGIN;'+sql);try{const v=await page();assert.equal(global?v.standing:v.cards.length,global?'DNR':0);checks.push(name)}finally{await db.exec('ROLLBACK')}};
+await deny('Held existing FREE refuses',`UPDATE fixture_free SET value=jsonb_set(value,'{standing}','"HLD"')`,true);
+await deny('Unadmitted directory contract refuses',`UPDATE system_process_registry SET status='draft'`,true);
+await deny('Mismatched contract/source binding refuses',`UPDATE fixture_free SET value=jsonb_set(value,'{snapshot,profile_card_directory,contract_sha256}','"changed"')`,true);
+await deny('Withdrawn owner decision disappears immediately on resolution',`UPDATE fixture_head SET value=jsonb_set(value,'{action}','"withdraw"')`);
+await deny('Expired authorization refuses',`UPDATE fixture_head SET value=jsonb_set(value,'{expires_at}','"2000-01-01"')`);
+await deny('Source changed after authorization refuses',`UPDATE c3_profile_pac SET display_label='changed'`);
+await deny('Revoked source owner grant refuses',`UPDATE c3_envpac_access_grant SET revoked_at=now()`);
+await deny('Withdrawn PAC projection refuses',`UPDATE c3_envpac_access_grant SET scope='{"withdrawn_pac_projections":["profile_00001"]}'`);
+await deny('No native source qualification refuses',`UPDATE fixture_native SET qualified=false`);
+await deny('Wrong profile owner refuses',`UPDATE c3_profile_pac SET subject_key='other'`);
+await deny('Inactive source environment refuses',`UPDATE c3_environment SET is_active=false WHERE env_key='env_1'`);
+await deny('C2 source standing cannot substitute for C1',`UPDATE c3_current_state SET standing='c2_any'`);
+await deny('Legacy review/authorization does not become public listing consent',`UPDATE c3_pac SET registration_protocol='legacy_pre_hardening'`);
+await deny('Two effective source profiles refuse instead of choosing one',`INSERT INTO c3_pac SELECT 'duplicate',envpac_key,pac_type,registration_protocol,is_effective,superseded_at,release_state,owner_subject_type,owner_subject_key,owner_environment_key,registration_sha256 FROM c3_pac`);
+assert.equal((await page('',51)).standing,'DNR');checks.push('Unbounded pages refuse');
+await db.exec('SELECT fixture_add(i) FROM generate_series(2,1000) i');
+const found=[];let cursor='';do{r=await page(cursor,50);found.push(...r.cards.map(c=>c.pac_key));cursor=r.next_cursor}while(cursor);
+assert.equal(found.length,1000);assert.equal(new Set(found).size,1000);assert.deepEqual(found,[...found].sort());checks.push('1000 independent profiles traverse deterministic keyset pages without duplicate or skipped identity');
+assert.equal((await db.query('SELECT count(*) n FROM fixture_head')).rows[0].n,1000);checks.push('Read occurrences create no additional authorizations or participant state');
+// Full guarded candidate installation is exercised against this isolated schema.
+// Native owner-decision behavior still needs the retained real provider gateway;
+// creating its actual body here is an install/preimage check, not its acceptance.
+await db.exec('DROP FUNCTION public.read_registered_profile_cards_v1(text,text,text,text,integer);DROP FUNCTION c3_registry_pac_internal.read_profile_cards_v1(text,text,text,text,integer);CREATE TABLE measures_persistence_state(governed_state jsonb,persistence_key text);');
+await db.exec(readFileSync(new URL('../supabase/proposals/c1-profile-cards/owner-decision.pre.sql',import.meta.url),'utf8'));
+await db.exec('CREATE ROLE c3_registry_operator_disposition_writer_v2;CREATE ROLE authenticated;ALTER FUNCTION c3_registry_pac_internal.native_profile_owner_decision_v1(text,jsonb,uuid) OWNER TO c3_registry_operator_disposition_writer_v2;REVOKE ALL ON FUNCTION c3_registry_pac_internal.native_profile_owner_decision_v1(text,jsonb,uuid) FROM PUBLIC;GRANT EXECUTE ON FUNCTION c3_registry_pac_internal.native_profile_owner_decision_v1(text,jsonb,uuid) TO authenticated;');
+await db.exec(readFileSync(new URL('../supabase/proposals/c1-profile-cards/FORWARD.review.sql',import.meta.url),'utf8'));
+assert.equal((await page()).standing,'ACT');checks.push('Guarded complete Forward installs actual owner-decision body and read adapter in isolation');
+await assert.rejects(()=>db.exec(readFileSync(new URL('../supabase/proposals/c1-profile-cards/FORWARD.review.sql',import.meta.url),'utf8')));await db.exec('ROLLBACK');checks.push('Repeated Forward refuses changed preimages without repeating effects');
+const post=(await db.query(`SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) args,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE (n.nspname='c3_registry_pac_internal' AND p.proname IN ('native_profile_owner_decision_v1','read_profile_cards_v1','profile_card_contract_v1')) OR (n.nspname='public' AND p.proname='read_registered_profile_cards_v1')`)).rows;
+for(const row of post)row.sha256=createHash('sha256').update(row.definition).digest('hex');
+writeFileSync(new URL('../supabase/proposals/c1-profile-cards/catalog-postimages.json',import.meta.url),JSON.stringify(post,null,2)+'\n');
+const signatures=post.map(x=>x.schema+'.'+x.name+'('+x.args.split(', ').map(a=>a.split(' ').slice(1).join(' ')).join(',')+')');
+let recovery="-- Review candidate only. Never remove valid owner decision history.\nBEGIN;\nSELECT pg_advisory_xact_lock(hashtextextended('notchazz_formation_dependencies_v2',0));\nDO $guard$ BEGIN\n";
+for(let i=0;i<post.length;i++)recovery+=`IF to_regprocedure('${signatures[i]}') IS NULL OR encode(sha256(convert_to(pg_get_functiondef(to_regprocedure('${signatures[i]}')),'UTF8')),'hex')<>'${post[i].sha256}' THEN RAISE EXCEPTION 'profile_card_recovery_preimage_mismatch';END IF;\n`;
+recovery+="IF EXISTS(SELECT FROM public.measures_persistence_state WHERE governed_state#>>'{scope,card_contract}'='universal_profile_card_v1') THEN RAISE EXCEPTION 'preserve_admitted_profile_card_decisions_use_forward_recovery';END IF;\nEND$guard$;\n";
+recovery+=readFileSync(new URL('../supabase/proposals/c1-profile-cards/owner-decision.pre.sql',import.meta.url),'utf8').trimEnd()+';\nDROP FUNCTION public.read_registered_profile_cards_v1(text,text,text,text,integer);\nDROP FUNCTION c3_registry_pac_internal.read_profile_cards_v1(text,text,text,text,integer);\nDROP FUNCTION c3_registry_pac_internal.profile_card_contract_v1();\nCOMMIT;\n';
+writeFileSync(new URL('../supabase/proposals/c1-profile-cards/RECOVERY.review.sql',import.meta.url),recovery);
+await db.exec("INSERT INTO measures_persistence_state VALUES('{\"scope\":{\"card_contract\":\"universal_profile_card_v1\"},\"action\":\"authorize\"}','fixture_new_decision')");
+await assert.rejects(()=>db.exec(recovery));await db.exec('ROLLBACK');assert.equal((await page()).standing,'ACT');checks.push('Backward recovery refuses when new universal-card decisions exist; current reads/history retained');
+await db.exec("DELETE FROM measures_persistence_state WHERE persistence_key='fixture_new_decision'"); // synthetic fixture setup only
+await db.exec(recovery);assert.equal((await db.query("SELECT to_regprocedure('public.read_registered_profile_cards_v1(text,text,text,text,integer)') IS NULL n")).rows[0].n,true);checks.push('Guarded Recovery restores predecessor and removes only unused candidate adapters');
+await assert.rejects(()=>db.exec(recovery));await db.exec('ROLLBACK');checks.push('Repeated Recovery refuses changed preimages');
+report.passed=true;
+}catch(e){report.error={message:e.message,code:e.code};process.exitCode=1}finally{await db.close();writeFileSync(new URL('../docs/qualification/c1-profile-cards/reader-results.json',import.meta.url),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2))}

@@ -1,0 +1,42 @@
+{
+  "package_key": "c1_universal_profile_card_formation_v1",
+  "standing": "source_candidate_not_registry_admitted",
+  "repository": "c3codex/c3-Field",
+  "review_branch": "codex/c1-universal-profile-cards",
+  "revision_rule": "Resolve the exact published commit and verify MANIFEST.json before formation; a branch name alone is not an immutable source identity",
+  "source_manifest": "docs/qualification/c1-profile-cards/MANIFEST.json",
+  "contract_input": "supabase/proposals/c1-profile-cards/contract.candidate.json",
+  "source_authority": "Persistent participant ProfilePAC and exact current owner-authorized Registry decision; qualified C1 work-thread direction supports this source candidate, not invented native admission",
+  "receiving_environment_reference": {
+    "env_key": "env_c3_community_connect",
+    "envpac_key": "c3envpac_c1me_v0_1",
+    "purpose": "C1 Connect receiving context; revalidate actual registered correspondence at admission"
+  },
+  "existing_FREE_locator": {
+    "free_call_key": "c3_public_webpac_encounter",
+    "selector_type": "encounter",
+    "selector_value": "c1_profile_card_directory"
+  },
+  "admission_inputs_to_resolve": [
+    "Exact shared-directory PAC identity, source/schema and qualified relationship to the receiving C1 environment",
+    "Admitted universal contract identity/version/hash and exact matching registered FREE snapshot",
+    "Applicable independent review and exact target-bound installation/deployment authority"
+  ],
+  "implementation": {
+    "forward": "supabase/proposals/c1-profile-cards/FORWARD.review.sql",
+    "recovery": "supabase/proposals/c1-profile-cards/RECOVERY.review.sql",
+    "readback": "supabase/proposals/c1-profile-cards/READBACK.sql",
+    "native_consent_overlay": "supabase/proposals/c1-profile-cards/owner-consent.patch",
+    "public_receiver": "functions/api/c3-field-profile-cards.ts",
+    "public_rendering": "src/c3_field_connect/UniversalProfileCards.tsx"
+  },
+  "qualification": {
+    "reader_installer_recovery": "docs/qualification/c1-profile-cards/reader-results.json",
+    "actual_function_integration": "docs/qualification/c1-profile-cards/actual-chain-results.json",
+    "live_readiness": "docs/qualification/c1-profile-cards/live-readiness-v2.json",
+    "scope_limit": "Isolated execution with synthetic provider context; no claim of actual-provider authentication, full production RLS or hosted acceptance"
+  },
+  "custody_rule": "Repository holds source and qualification evidence; Registry establishes standing; CanCom carries references and returns; Drive delivery copies are supplemental transfer history only",
+  "C2_authorized": false,
+  "production_effects": 0
+}

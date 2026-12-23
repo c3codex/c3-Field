@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from "react"
 import "./fieldMosaic.css"
+import UniversalProfileCards from "./UniversalProfileCards"
+import {fieldRecord} from "../../functions/_lib/c3-field-webpac"
 
 type Pavilion = {asset_key:string;width:number;height:number;bounds:[number,number,number,number]}
 
@@ -15,6 +17,7 @@ function resolvePavilion(value:unknown):Pavilion|null {
 }
 
 export default function ConnectPavilion(){
+  const [browsing,setBrowsing]=useState(false)
   const [pavilion,setPavilion]=useState<Pavilion|null>(null)
   const dialog=useRef<HTMLDialogElement>(null)
   const control=useRef<HTMLButtonElement>(null)
@@ -25,7 +28,7 @@ export default function ConnectPavilion(){
     fetch("/api/c3-field-receiver?path=%2Fconnect",{signal:signal.signal})
       .then(async response=>{
         if (!response.ok) return
-        const body=await response.json()
+        const body=fieldRecord(await response.json())
         if (!signal.signal.aborted && body.standing==="ACT" && body.path==="/connect") {
           setPavilion(resolvePavilion(body.pavilion))
         }
@@ -46,11 +49,11 @@ export default function ConnectPavilion(){
       </div>
       <button ref={control} type="button" style={{
         left:`${x*100}%`,top:`${y*100}%`,width:`${width*100}%`,height:`${height*100}%`,
-      }} onClick={()=>dialog.current?.showModal()}><span>Browse profiles</span></button>
+      }} onClick={()=>{setBrowsing(true);dialog.current?.showModal()}}><span>Browse profiles</span></button>
     </div>
-    <dialog ref={dialog} className="c3-field-receiver-card" aria-labelledby="profile-preview-title" onClose={()=>control.current?.focus()}>
+    <dialog ref={dialog} className="c3-field-receiver-card" aria-labelledby="profile-preview-title" onClose={()=>{setBrowsing(false);control.current?.focus()}}>
       <h2 id="profile-preview-title">Browse profiles</h2>
-      <p>Profile browsing is currently unavailable.</p>
+      {browsing&&<UniversalProfileCards/>}
       <form method="dialog"><button>Close</button></form>
     </dialog>
   </section>

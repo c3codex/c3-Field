@@ -1,0 +1,16 @@
+{
+  "process_key": "c1_profile_card_encounter_v1",
+  "standing": "candidate_not_admitted",
+  "contract": {
+    "contract": "universal_profile_card_v1",
+    "receiving_pac_key": null,
+    "receiving_envpac_key": null,
+    "free_call_key": "c3_public_webpac_encounter",
+    "selector_type": "encounter",
+    "selector_value": "c1_profile_card_directory",
+    "audience": "c3field_connect_canopy",
+    "access_scope": "public",
+    "discoverability": "listed",
+    "qualification": "C1_source_verified_C2_passage_held"
+  }
+}

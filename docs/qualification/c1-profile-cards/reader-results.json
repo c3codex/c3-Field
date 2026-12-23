@@ -1,0 +1,29 @@
+{
+  "scope": "Actual candidate read adapter with synthetic registered FREE and native qualification test doubles; no production/native-provider qualification",
+  "passed": true,
+  "checks": [
+    "One registered profile resolves only its explicitly authorized card; C2 stays held",
+    "Held existing FREE refuses",
+    "Unadmitted directory contract refuses",
+    "Mismatched contract/source binding refuses",
+    "Withdrawn owner decision disappears immediately on resolution",
+    "Expired authorization refuses",
+    "Source changed after authorization refuses",
+    "Revoked source owner grant refuses",
+    "Withdrawn PAC projection refuses",
+    "No native source qualification refuses",
+    "Wrong profile owner refuses",
+    "Inactive source environment refuses",
+    "C2 source standing cannot substitute for C1",
+    "Legacy review/authorization does not become public listing consent",
+    "Two effective source profiles refuse instead of choosing one",
+    "Unbounded pages refuse",
+    "1000 independent profiles traverse deterministic keyset pages without duplicate or skipped identity",
+    "Read occurrences create no additional authorizations or participant state",
+    "Guarded complete Forward installs actual owner-decision body and read adapter in isolation",
+    "Repeated Forward refuses changed preimages without repeating effects",
+    "Backward recovery refuses when new universal-card decisions exist; current reads/history retained",
+    "Guarded Recovery restores predecessor and removes only unused candidate adapters",
+    "Repeated Recovery refuses changed preimages"
+  ]
+}
