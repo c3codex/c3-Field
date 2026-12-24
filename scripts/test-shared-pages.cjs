@@ -49,6 +49,14 @@ async function loadWorker(path){
  a.ok(body.includes('<img src="/api/free-media?asset=fixture_navigation_v1"'));
  a.ok(body.includes('<img src="/api/free-media?asset=fixture_highlight_v1"'));
  a.ok(body.includes('Get Started'));a.ok(body.includes('Million Dollar Mission'));
+ const sharedMember=fixtures.c3_pac_member.find(x=>x.member_key==='fixture_navigation_member');
+ const savedMember=structuredClone(sharedMember),savedMedia=structuredClone(nav.media),savedAssets=env.ASSETS;
+ sharedMember.member_kind='asset';sharedMember.member_role='presentation_media';
+ Object.assign(sharedMember,{custody_provider:'cloudflare_pages',custody_identifier:'c3-field',custody_location:'welcome/glyphs/charter_of_coherence_v1-display-256.webp'});
+ sharedMember.metadata.object_version=nav.media.object_version='sha256:'+sha(glyphBytes);
+ env.ASSETS={fetch:async request=>{a.equal(new URL(request.url).pathname,'/welcome/glyphs/charter_of_coherence_v1-display-256.webp');return new Response(glyphBytes,{headers:{'content-type':'image/webp'}})}};
+ const staticGlyph=await read('https://welcome.c3field.online/api/free-media?asset=fixture_navigation_v1');a.equal(staticGlyph.status,200);a.equal(sha(Buffer.from(await staticGlyph.arrayBuffer())),sha(glyphBytes));
+ Object.keys(sharedMember).forEach(k=>delete sharedMember[k]);Object.assign(sharedMember,savedMember);nav.media=savedMedia;env.ASSETS=savedAssets;
  const beforeDelivery=events.length;
  const served=await read('https://welcome.c3field.online/api/free-media?asset=fixture_navigation_v1');a.equal(served.status,200);a.equal(sha(Buffer.from(await served.arrayBuffer())),sha(glyphBytes));
  a.ok(events.slice(beforeDelivery).every(e=>!e[2].endsWith('/c3ops_asset_record')),'glyph delivery must reuse the WebPAC member without a parallel asset row');
@@ -64,5 +72,5 @@ async function loadWorker(path){
  }
  const privateAPI=await read('https://my.c3field.online/api/my-environment-current');a.equal(privateAPI.status,401);
  const registrar=await read('https://c3ops.c3field.online/registrar');a.equal(registrar.status,200);a.equal(sha(Buffer.from(await registrar.arrayBuffer())),'f54780f682792867016214869e29c98f1642845155888513bb6db43aa3bdc393');
- console.log(JSON.stringify({standing:'offline_pass',checks:['retained Welcome without new assignments','registered-shaped navigation glyph','registered-shaped featured-initiative glyph','exact WebP delivery from WebPAC member without asset-record duplication','altered bytes refuse','withdrawal during delivery refuses','visible labels retained','tampered member refuses','GET and HEAD legacy signup redirect preserve invitation','anonymous CURRENT remains 401','exact Registrar carrier retained'],network:'all non-fixture destinations rejected; no native admission or signup'},null,2));
+ console.log(JSON.stringify({standing:'offline_pass',checks:['retained Welcome without new assignments','registered-shaped navigation glyph','registered-shaped featured-initiative glyph','exact WebP delivery from WebPAC member without asset-record duplication','content-addressed Git/Pages glyph custody uses the same member mechanism','altered bytes refuse','withdrawal during delivery refuses','visible labels retained','tampered member refuses','GET and HEAD legacy signup redirect preserve invitation','anonymous CURRENT remains 401','exact Registrar carrier retained'],network:'all non-fixture destinations rejected; no native admission or signup'},null,2));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

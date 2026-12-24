@@ -36,3 +36,12 @@ test('private or unresolved projection cannot become public glyph authority',asy
     await assert.rejects(readPublicWebpacGlyph({},p,glyph,async()=>{throw Error('should not read')}),/unresolved/)
   }
 })
+test('the exact Git-deployed approved WebP may use content-addressed Pages custody',async()=>{
+  const g={...glyph,object_version:'sha256:'+glyph.sha256},m=member()
+  Object.assign(m,{custody_provider:'cloudflare_pages',custody_identifier:'c3-field',custody_location:'welcome/glyphs/charter_of_coherence_v1-display-256.webp'})
+  m.metadata.object_version=g.object_version
+  assert.equal((await readPublicWebpacGlyph({},projection,g,async()=>[m])).authoritative_custody_provider,'cloudflare_pages')
+  for(const change of [x=>x.custody_identifier='other-project',x=>x.custody_location='api/private',x=>x.metadata.object_version='sha256:'+'b'.repeat(64)]){
+    const bad=structuredClone(m);change(bad);await assert.rejects(readPublicWebpacGlyph({},projection,g,async()=>[bad]),/member_mismatch/)
+  }
+})
