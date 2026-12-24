@@ -1,0 +1,108 @@
+{
+  "scope": "welcome_w02_glyph_review_only",
+  "inventory_count": 8,
+  "public_welcome_effect": false,
+  "glyphs": [
+    {
+      "key": "current-state",
+      "version": "771c5257-731c-4c3a-ad41-783b7a53dd8f",
+      "bytes": 87572,
+      "sha256": "6746ebfbceb7459ab69945c0aea20094bd9beb45f01b3562fd51e2551cec30fd",
+      "dimensions": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "glyph": "Three rooted rings with emerging sprout",
+      "filename": "current-state-256.webp",
+      "bucket": "c3-field-media",
+      "observed_anonymous_exact_version": true,
+      "public_welcome_design_binding": null,
+      "decision": "reuse_existing_bytes"
+    },
+    {
+      "key": "connect",
+      "version": "b0efd78a-6a3e-475f-b458-4716b33e6ef6",
+      "bytes": 89230,
+      "sha256": "aba091caf9c6ce946e10a3e50bba08b53a5c7b71e020d6acec59786fa1686d69",
+      "dimensions": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "glyph": "Interlocking rings",
+      "filename": "connect-256.webp",
+      "bucket": "c3-field-media",
+      "observed_anonymous_exact_version": true,
+      "public_welcome_design_binding": null,
+      "decision": "reuse_existing_bytes"
+    },
+    {
+      "key": "contribute",
+      "version": "b01ccedc-ed82-4811-a1a8-56c7a00bb03e",
+      "bytes": 87118,
+      "sha256": "e579995b00c67019bc08f7fabd29f507a1acd53c5161f1d494aec2ba4b8a4f41",
+      "dimensions": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "glyph": "Leaves",
+      "filename": "contribute-256.webp",
+      "bucket": "c3-field-media",
+      "observed_anonymous_exact_version": true,
+      "public_welcome_design_binding": null,
+      "decision": "reuse_existing_bytes"
+    },
+    {
+      "key": "create",
+      "version": "ed21b793-c08e-466d-a5bc-7fb7a4f05053",
+      "bytes": 79178,
+      "sha256": "3503e83209573c0b8df155301aed47b68db0b78d60b75177c0bcd48068380bc9",
+      "dimensions": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "glyph": "Spiral",
+      "filename": "create-256.webp",
+      "bucket": "c3-field-media",
+      "observed_anonymous_exact_version": true,
+      "public_welcome_design_binding": null,
+      "decision": "reuse_existing_bytes"
+    },
+    {
+      "key": "return",
+      "glyph": "Original Return glyph",
+      "decision": "retain_existing_labeled_action_until_artwork_identity_verified",
+      "filename": null,
+      "sha256": null,
+      "version": null,
+      "public_welcome_design_binding": null
+    },
+    {
+      "key": "sign",
+      "filename": "sign_v1.webp",
+      "sha256": "8b3cbb8f4756aedd6e62787ea72fc8f1065c4284e41fbbd947ee3c5d63e8553d",
+      "decision": "use_approved_charter_art_after_public_binding",
+      "version": null,
+      "public_welcome_design_binding": null
+    },
+    {
+      "key": "download",
+      "filename": "download_v1.webp",
+      "sha256": "d395010ca968f80aee3c07982a62edc911881e08f7286f9182b2ea87a9c3b9e1",
+      "decision": "use_approved_charter_art_after_public_binding",
+      "version": null,
+      "public_welcome_design_binding": null
+    },
+    {
+      "key": "share",
+      "filename": "share_v1.webp",
+      "sha256": "02cc2cab64cbe9ab986cb078796e25f0c2bd5c7f9ba52ed3fa15938369288892",
+      "decision": "use_approved_charter_art_after_public_binding",
+      "version": null,
+      "public_welcome_design_binding": null
+    }
+  ]
+}

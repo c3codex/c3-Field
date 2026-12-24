@@ -1,0 +1,35 @@
+{
+  "status": "two-resource-glyph supplement only; not the complete existing W02 placement map and not effective admission",
+  "source_commit": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
+  "preserve_designpac": "c3field_public_landing_designpac_v1",
+  "assignments": [
+    {
+      "chapter_id": "principles",
+      "action_href": "https://welcome.c3field.online/charter-of-coherence",
+      "label": "Read the Charter of Coherence",
+      "asset_path": "/welcome/glyphs/charter_of_coherence_v1-display-256.webp",
+      "sha256": "57fba0d7e5b4438b8784742a77be2ff977c7c572a87eb1748a30c391119883da",
+      "bytes": 40082,
+      "width": 256,
+      "height": 256,
+      "fit": "contain",
+      "source_master_sha256": "746dd064c64711c3a2d144a72cf551cfd479f3bc33f04a75bb79a6c68b4fa807"
+    },
+    {
+      "chapter_id": "possibilities",
+      "action_href": "https://welcome.c3field.online/the-21-of-coherence",
+      "label": "Read the 21 of Coherence",
+      "asset_path": "/welcome/glyphs/21_of_coherence_v1-display-256.webp",
+      "sha256": "4380bd011f1cf4f83428e2a0d1553927f441b3907914c5a6e2e48d3fb0256f66",
+      "bytes": 60320,
+      "width": 256,
+      "height": 256,
+      "fit": "contain",
+      "source_master_sha256": "99821e78e61afcfe9e94d231dd5fde3102c4c985a69e90ad901c419d0842262d"
+    }
+  ],
+  "existing_placement_map": "retained-w02/Chapter-Glyph-Placement.json",
+  "existing_reuse_directive": "retained-w02/Reuse-And-Return.md",
+  "existing_glyph_inventory": "retained-w02/Eight-Glyph-Inventory.json",
+  "precedence": "Preserve established placements and exact reused versions. Later approved Charter/21 supplement adds resource glyphs to the earlier text-only reading slots; it does not replace the other established placements."
+}

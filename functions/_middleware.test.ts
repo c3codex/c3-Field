@@ -5,6 +5,26 @@ import { onRequest, rewriteInitiativeSocialHead } from "./_middleware"
 
 const env = { OPERATOR_DISPATCH_KEY: "operator-test-key" }
 
+test("old personal-host signup links reach public signup with referral intact", async () => {
+  for (const path of ["/connect", "/connect/"]) for (const method of ["GET", "HEAD"]) {
+    let delegated = false
+    const response = await callMiddleware(new Request(`https://my.c3field.online${path}?via=11111111-1111-4111-8111-111111111111`, {method}), {next:async()=>{delegated=true;return new Response("wrong route")}})
+    assert.equal(response.status,307)
+    assert.equal(response.headers.get("location"),"https://c3field.online/connect?via=11111111-1111-4111-8111-111111111111")
+    assert.equal(response.headers.get("cache-control"),"no-store")
+    assert.equal(delegated,false)
+  }
+})
+
+test("signup alias does not redirect personal APIs or POST operations", async () => {
+  for (const [path,method] of [["/api/my-environment-current","GET"],["/connect","POST"],["/my-environment","GET"]]) {
+    const response=await callMiddleware(new Request("https://my.c3field.online"+path,{method}),{next:async()=>new Response("native",{status:401,headers:{"content-type":"application/json"}})})
+    assert.equal(response.status,401)
+    assert.equal(response.headers.get("location"),null)
+    assert.equal(await response.text(),"native")
+  }
+})
+
 async function callMiddleware(request: Request, overrides: { env?: Record<string, string>; next?: () => Promise<Response> } = {}) {
   return onRequest({
     request,

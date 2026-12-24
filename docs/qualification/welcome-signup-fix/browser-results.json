@@ -1,0 +1,21 @@
+{
+  "network": "local fixtures only; all external requests aborted",
+  "results": [
+    {
+      "width": 1280,
+      "form_visible_with_presentation_503": true,
+      "tree_absent": true,
+      "referral_and_consent_forwarded": true,
+      "synthetic_verification_response_displayed": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "form_visible_with_presentation_503": true,
+      "tree_absent": true,
+      "referral_and_consent_forwarded": true,
+      "synthetic_verification_response_displayed": true,
+      "horizontal_overflow": false
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "standing": "offline_pass",
+  "checks": [
+    "retained Welcome without new assignments",
+    "registered-shaped navigation glyph",
+    "registered-shaped featured-initiative glyph",
+    "visible labels retained",
+    "tampered member refuses",
+    "GET and HEAD legacy signup redirect preserve invitation",
+    "anonymous CURRENT remains 401",
+    "exact Registrar carrier retained"
+  ],
+  "network": "all non-fixture destinations rejected; no native admission or signup"
+}

@@ -1,5 +1,6 @@
 import {resolveRegisteredInitiativeProjection} from "../src/c3_field_connect/registeredInitiativeProjection"
 import {dnrDocument,isC3FieldHost} from "../src/shared/dnrPresentation"
+import {publicSignupRedirect} from "./_lib/public-signup.mjs"
 
 type Env = {
   OPERATOR_DISPATCH_KEY?: string
@@ -384,6 +385,10 @@ const handleRequest: PagesFunction<Env> = async ({ request, env, next }) => {
 export const onRequest: PagesFunction<Env> = async context => {
   const request=context.request
   const url=new URL(request.url)
+  // Retain older Welcome links and referral context on the public signup host.
+  // Personal-environment API authorization remains unchanged.
+  const signupRedirect=publicSignupRedirect(request)
+  if(signupRedirect) return signupRedirect
   const operatorEntry=url.hostname==="c3ops.c3field.online" && url.pathname==="/operator-entry"
   const visitorPage=isC3FieldHost(url.hostname) && ["GET","HEAD"].includes(request.method)
     && !url.pathname.startsWith("/api/") && url.pathname!=="/api" && !operatorEntry

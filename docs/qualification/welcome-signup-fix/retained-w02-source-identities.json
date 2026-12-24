@@ -1,0 +1,26 @@
+[
+  {
+    "file": "Chapter-Glyph-Placement.md",
+    "source_revision": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
+    "source_path": "governance/qualification/welcome-revision-20261216/w02-glyphs-review/Chapter-Glyph-Placement.md",
+    "sha256": "69ff5998e46615e90320847a8dd5887cfadeefcae3338feda4d771e78225b8a1"
+  },
+  {
+    "file": "Chapter-Glyph-Placement.json",
+    "source_revision": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
+    "source_path": "governance/qualification/welcome-revision-20261216/w02-glyphs-review/Chapter-Glyph-Placement.json",
+    "sha256": "78a29a132238d513cec73abf63d5ff544a689703ed3bcd1b9cfecbc9780e1c90"
+  },
+  {
+    "file": "Eight-Glyph-Inventory.json",
+    "source_revision": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
+    "source_path": "governance/qualification/welcome-revision-20261216/w02-glyphs-review/Eight-Glyph-Inventory.json",
+    "sha256": "3e20a71ae8d505dad43c6f5273179f26ef3d80b8115e928aed42b9d95dcd7dd0"
+  },
+  {
+    "file": "Reuse-And-Return.md",
+    "source_revision": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
+    "source_path": "governance/qualification/welcome-revision-20261216/w02-glyphs-review/Reuse-And-Return.md",
+    "sha256": "c0f4f35496b225964d6c6cff9adea5eed5ed7d53062ca76ccb222215f92a5d57"
+  }
+]

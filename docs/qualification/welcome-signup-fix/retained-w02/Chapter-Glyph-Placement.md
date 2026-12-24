@@ -1,0 +1,15 @@
+# W02 · Operator-directed chapter placements
+
+This is the 8:05 p.m. Central Operator placement table, reconciled to stable chapter IDs in the already effective W01 v2 projection. It supersedes guesses in the earlier glyph inventory for **placement only**. This is not authority to change routes, form an action, admit a media record or deploy. A glyph is presentation, not authorization. Retain the published copy, existing eight artworks, typography, all current labels, footer, Charter identity and v2 registration.
+
+- Chapter 01: Create Your Environment uses the Current State sprout; Explore uses the c3 Tree and stays at `#explore`, never a separate environment or intro video.
+- Chapters 02 and 07: Create Your Environment also uses the same Current State sprout. Do **not** substitute the Create spiral.
+- Chapters 03 and 04: both readings remain text-only. The Sign, Download and Share qualification applies to the dedicated Charter page, not these chapter links.
+- Chapter 04: retain the existing Measures Registry mark for its action. Chapter 05: use the existing MDM and unDrifted identities with the observed destinations. Chapter 06: Request Founders Meeting uses Connect/interlocking rings, not an admission action.
+- Do not add independent C1/C2/C3 buttons in Explore. Return is not assigned to a chapter by this table; preserve any existing return behavior without substituting unverified art.
+
+## Verified correspondence and open controls
+
+Read-only W01 v2 custody comparison found exact reading controls, the `#explore` chapter anchor, and both Chapter 05 initiative destinations. The two reading controls already have working exact targets and should remain untouched. The formation URL exists in shared navigation, not as three published chapter actions. W01 v2 does not enumerate the Chapter 04 Measures Registry or Chapter 06 meeting action in its chapter actions. The missing chapter controls must resolve through their established passages; do not create a URL, signup effect, or meeting intake from this table. No change to live W01 or W04.
+
+Current State and Connect exact public versions are pinned in [the inventory](Eight-Glyph-Inventory.json), without implying Welcome admission. The Field checkout contains retained source leads for c3 Tree (`public/c3ops/c3-tree-source-v1.png`, SHA-256 `c7a4a90b62014783bc1f1dcf30dd6a36f94a228440abd531ec61ef3beea41c7d`), Measures Registry (`docs/oar/measures_interoperability/glyph_export_final/seals/measures_registry_mark_v1.svg`, SHA-256 `a107324ee7082f7b50d7aeec2132caf087111d1fd8e99cf262e355baa6b4e403`) and unDrifted (`public/undrifted_logo.png`, SHA-256 `b7309ad62bc35f22fbe496b25a2c8ebf60fe0791f10172662c85e481dc474051`). These are not asserted as native Welcome placements. The public MDM page advertises `c3_field_mdm_c3_center_og_master_v1` as its 1200×630 social art. Do not assume that preview is the action glyph; recover exact identity correspondence. Keep the separate [tested Charter actions](Charter-Qualification.md) and the native public media and DesignPAC approval requirements. No production mutation or deployment was performed.
