@@ -33,13 +33,21 @@ const begin=worker.indexOf('// functions/_lib/welcome.ts'),end=worker.indexOf('/
 assert.ok(begin>=0&&end>begin)
 let welcome=worker.slice(begin,end)
 function once(s,a,b){assert.equal(s.split(a).length,2,'unique source marker: '+a.slice(0,70));return s.replace(a,()=>b)}
+const publicGlyph=fs.readFileSync(path.join(root,'functions/_lib/public-webpac-glyph.mjs'),'utf8').replace(/^export /gm,'')
+welcome=once(welcome,'  function welcomeActionResources(landing, chapters) {',publicGlyph+'\n  function welcomeActionResources(landing, chapters) {')
 welcome=once(welcome,'    for (const chapter of chapters) for (const action of Array.isArray(chapter.actions) ? chapter.actions.map(row) : []) {',
  '    const groups=[...chapters,{id:"$navigation",actions:landing.navigation},{id:"$highlights",actions:landing.highlights}];\n    for (const chapter of groups) for (const action of Array.isArray(chapter.actions) ? chapter.actions.map(row) : []) {')
 welcome=once(welcome,'        chapters.filter(c => c.id === chapter.id).length !== 1 ||','        groups.filter(c => c.id === chapter.id).length !== 1 ||')
 assert.equal(welcome.split('links(landing.navigation)').length,3)
 welcome=welcome.replaceAll('links(landing.navigation)','links(landing.navigation, glyphs.filter(g => g.chapter_id === "$navigation"))')
 welcome=once(welcome,'links(highlights)','links(highlights, glyphs.filter(g => g.chapter_id === "$highlights"))')
+welcome=once(welcome,'pac_key: "eq." + webKey, member_role: "eq.media", standing: "eq.active", release_scope: "eq.registered"','pac_key: "eq." + webKey, standing: "eq.active", release_scope: "eq.registered"')
+welcome=once(welcome,'m.member_kind === "media" && m.member_role === "media" && m.source_object_key === g.asset_key','isRegisteredGlyphMember(m) && m.source_object_key === g.asset_key')
 worker=worker.slice(0,begin)+welcome+worker.slice(end)
+worker=once(worker,'      const asset = await readAsset(env, assetKey);','      const publicGlyph = isWelcome ? welcomeGlyphForAsset(projection, assetKey) : null;\n      const asset = publicGlyph ? await readPublicWebpacGlyph(env, projection, publicGlyph, readRows) : await readAsset(env, assetKey);')
+worker=once(worker,'      const asset = publicGlyph ? await readPublicWebpacGlyph(env, projection, publicGlyph, readRows) : await readAsset(env, assetKey);\n      if (asset.standing !== "operator_approved_webpac_reference" && asset.standing !== "operator_approved_default_environment_visual")','      const asset = publicGlyph ? await readPublicWebpacGlyph(env, projection, publicGlyph, readRows) : await readAsset(env, assetKey);\n      if (!(publicGlyph && asset.standing === "registered_public_webpac_member") && asset.standing !== "operator_approved_webpac_reference" && asset.standing !== "operator_approved_default_environment_visual")')
+worker=once(worker,'member.member_kind !== "media" || member.member_role !== "media"','!isRegisteredGlyphMember(member)')
+worker=once(worker,'        if (offset !== size || digest !== asset.content_hash) throw new FreeMediaError("welcome_media_integrity_mismatch", 423);','        if (glyph && (size < 12 || String.fromCharCode(...bytes.subarray(0,4)) !== "RIFF" || String.fromCharCode(...bytes.subarray(8,12)) !== "WEBP")) throw new FreeMediaError("welcome_glyph_webp_required", 423);\n        if (offset !== size || digest !== asset.content_hash) throw new FreeMediaError("welcome_media_integrity_mismatch", 423);')
 const redirectSource=fs.readFileSync(path.join(root,'functions/_lib/public-signup.mjs'),'utf8').replace('export function publicSignupRedirect','function publicSignupRedirect')
 worker+='\n;{\n'+redirectSource+'\nconst prior=worker_entry_default.fetch;worker_entry_default.fetch=function(request,env,context){return publicSignupRedirect(request)||Reflect.apply(prior,this,[request,env,context]);};\n}\n'
 fs.writeFileSync(path.join(out,'_worker.js'),worker)
