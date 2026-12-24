@@ -72,5 +72,29 @@ async function loadWorker(path){
  }
  const privateAPI=await read('https://my.c3field.online/api/my-environment-current');a.equal(privateAPI.status,401);
  const registrar=await read('https://c3ops.c3field.online/registrar');a.equal(registrar.status,200);a.equal(sha(Buffer.from(await registrar.arrayBuffer())),'f54780f682792867016214869e29c98f1642845155888513bb6db43aa3bdc393');
- console.log(JSON.stringify({standing:'offline_pass',checks:['retained Welcome without new assignments','registered-shaped navigation glyph','registered-shaped featured-initiative glyph','exact WebP delivery from WebPAC member without asset-record duplication','content-addressed Git/Pages glyph custody uses the same member mechanism','altered bytes refuse','withdrawal during delivery refuses','visible labels retained','tampered member refuses','GET and HEAD legacy signup redirect preserve invitation','anonymous CURRENT remains 401','exact Registrar carrier retained'],network:'all non-fixture destinations rejected; no native admission or signup'},null,2));
+ // Exercise the exact formed payload as a simulated qualified postimage.
+ // These rows are fixtures, not native registration or review receipts.
+ const presented=JSON.parse(fs.readFileSync('docs/qualification/welcome-signup-fix/W02-WEBPAC-PRESENTED.candidate.json','utf8'));
+ const formed=JSON.parse(fs.readFileSync('docs/qualification/welcome-signup-fix/W02-WEBPAC-FORMATION.json','utf8'));
+ const priorKey=fixtures.native.pac_key,newKey=presented.pac_key;
+ Object.assign(fixtures.native,{pac_key:newKey,registration_sha256:formed.presented_registration_sha256,projection_sha256:formed.projection_sha256,predecessor_pac_key:presented.supersedes_pac_key,registration_source_oar2_ref:formed.existing_source_oar2_ref,snapshot:presented.free_projections[0].projection});
+ const web=fixtures.c3_pac.find(x=>x.pac_key===priorKey);Object.assign(web,{pac_key:newKey,registration_sha256:formed.presented_registration_sha256,supersedes_pac_key:presented.supersedes_pac_key});
+ for(const row of fixtures.c3_pac_registration_receipt)if(row.pac_key===priorKey)Object.assign(row,{pac_key:newKey,registration_sha256:formed.presented_registration_sha256,source_oar2_ref:formed.existing_source_oar2_ref});
+ for(const row of fixtures.c3_pac_boundary_evaluation)if(row.presented_pac_key===priorKey)Object.assign(row,{presented_pac_key:newKey,presented_registration_sha256:formed.presented_registration_sha256});
+ for(const row of fixtures.c3_pac_relation)if(row.source_pac_key===priorKey)row.source_pac_key=newKey;
+ fixtures.c3_pac_member=fixtures.c3_pac_member.filter(x=>x.pac_key!==priorKey).concat(presented.members.map(x=>({...x,pac_key:newKey})));
+ env.ASSETS={fetch:async request=>{
+  const path=new URL(request.url).pathname;
+  if(path.startsWith('/welcome/glyphs/')&&path.endsWith('.webp'))return new Response(fs.readFileSync('public'+path),{headers:{'content-type':'image/webp'}});
+  return new Response(exactHTML,{headers:{'content-type':'text/html'}});
+ }};
+ const formedResponse=await read('https://welcome.c3field.online/');a.equal(formedResponse.status,200);const formedHTML=await formedResponse.text();
+ a.equal((formedHTML.match(/asset=welcome_reused_current_state_v1/g)||[]).length,3);
+ a.ok(formedHTML.includes('asset=welcome_charter_glyph_v1'));a.ok(formedHTML.includes('asset=welcome_21_glyph_v1'));
+ a.ok(!formedHTML.includes('Get Started'));a.equal((formedHTML.match(/<a href="https:\/\/c3field\.online\/connect">(?:(?!<\/a>)[\s\S])*?Create Your Environment<\/a>/g)||[]).length,3);
+ for(const asset of ['welcome_charter_glyph_v1','welcome_21_glyph_v1']){
+  const media=await read('https://welcome.c3field.online/api/free-media?asset='+asset);a.equal(media.status,200);
+  const expected=presented.members.find(m=>m.source_object_key===asset);a.equal(sha(Buffer.from(await media.arrayBuffer())),expected.integrity_value);
+ }
+ console.log(JSON.stringify({standing:'offline_pass',checks:['retained Welcome without new assignments','registered-shaped navigation glyph','registered-shaped featured-initiative glyph','exact WebP delivery from WebPAC member without asset-record duplication','content-addressed Git/Pages glyph custody uses the same member mechanism','altered bytes refuse','withdrawal during delivery refuses','visible labels retained','tampered member refuses','GET and HEAD legacy signup redirect preserve invitation','anonymous CURRENT remains 401','exact Registrar carrier retained','exact formed v3 fixture renders all five glyph placements and removes Get Started','both exact new glyph files resolve through the WebPAC media mechanism'],network:'all non-fixture destinations rejected; no native admission or signup'},null,2));
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
