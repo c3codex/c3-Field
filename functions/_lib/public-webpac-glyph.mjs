@@ -11,11 +11,13 @@ export async function readPublicWebpacGlyph(env, verifiedProjection, glyph, read
     {pac_key:'eq.'+verifiedProjection.pac_key,runtime_uri:'eq.'+glyph.runtime_uri,standing:'eq.active',release_scope:'eq.registered'})
   const m=members[0],meta=m?.metadata
   const bytes=meta?.bytes,mime=meta?.mime
+  const pages=m?.custody_provider==='cloudflare_pages'
+  const custody=pages ? m.custody_identifier==='c3-field' && typeof m.custody_location==='string' && /^welcome\/glyphs\/[a-zA-Z0-9_.-]+\.webp$/.test(m.custody_location) && glyph.object_version==='sha256:'+glyph.sha256 : m?.custody_provider==='supabase' && m.custody_identifier==='c3-field-media'
   if (members.length!==1 || !isRegisteredGlyphMember(m) || m.member_key!==glyph.member_key ||
       m.source_object_key!==glyph.asset_key || m.runtime_uri!==glyph.runtime_uri ||
       m.integrity_algorithm!=='sha256' || m.integrity_value!==glyph.sha256 ||
       !/^[a-f0-9]{64}$/.test(glyph.sha256) || m.release_scope!=='registered' ||
-      m.custody_provider!=='supabase' || m.custody_identifier!=='c3-field-media' ||
+      !custody ||
       typeof m.custody_location!=='string' || !m.custody_location ||
       m.custody_location.split('/').some(p=>!p || p==='.' || p==='..') ||
       meta?.object_version!==glyph.object_version || mime!=='image/webp' ||
