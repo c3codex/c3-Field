@@ -1,0 +1,24 @@
+✔ qualified public member reuses existing custody without a parallel asset record (6.4438ms)
+✔ wrong kind refuses before custody transport (1.176465ms)
+✔ wrong role refuses before custody transport (0.545904ms)
+✔ wrong member refuses before custody transport (0.303248ms)
+✔ wrong asset refuses before custody transport (0.495918ms)
+✔ changed hash refuses before custody transport (0.56349ms)
+✔ private release refuses before custody transport (0.386813ms)
+✔ wrong custody refuses before custody transport (0.238079ms)
+✔ wrong bucket refuses before custody transport (0.483619ms)
+✔ path traversal refuses before custody transport (0.799406ms)
+✔ wrong version refuses before custody transport (0.695019ms)
+✔ wrong type refuses before custody transport (2.404597ms)
+✔ oversized refuses before custody transport (0.568738ms)
+✔ wrong dimensions refuses before custody transport (0.621167ms)
+✔ missing or duplicate public member refuses (0.801348ms)
+✔ private or unresolved projection cannot become public glyph authority (11.095547ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.516145
