@@ -1,0 +1,27 @@
+✔ old personal-host signup links reach public signup with referral intact (54.435218ms)
+✔ signup alias does not redirect personal APIs or POST operations (5.137367ms)
+✔ passes public undrifted routes without operator key (0.607627ms)
+✔ challenges anonymous chamber page for browser credential entry (18.050533ms)
+✔ denies anonymous privileged API as json (4.256127ms)
+✔ allows existing operator dispatch key and marks response private (1.625234ms)
+✔ allows browser basic auth password and marks response private (1.944426ms)
+✔ allows derived operator cookie after dispatch key authorization (2.468667ms)
+✔ holds protected surfaces when operator key is not configured (0.758415ms)
+✔ rewrites crawler-visible MDM social head without Measures Registry fallback (2.03316ms)
+✔ routes c3 Field root to C1 Connect without operations spine (2.568849ms)
+✔ routes the Registry-seated Living Circuit as a non-standing public encounter (0.875582ms)
+✔ routes c3ops to the existing operations spine (0.260453ms)
+✔ unknown c3 Field paths hold instead of exposing operations (0.897916ms)
+✔ MDM cold and returning root both enter dedicated intro/landing stage (3.002614ms)
+✔ MDM referred root does not introduce the unrelated shared film (0.203978ms)
+✔ deliberate MDM connect entry with or without referral bypasses public film (0.292952ms)
+✔ 47pct share and generic public intro semantics are preserved (0.188434ms)
+✔ public signup opens directly with trailing slash or invitation (0.199352ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1427.773365

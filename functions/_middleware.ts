@@ -384,6 +384,13 @@ const handleRequest: PagesFunction<Env> = async ({ request, env, next }) => {
 export const onRequest: PagesFunction<Env> = async context => {
   const request=context.request
   const url=new URL(request.url)
+  // Retain older Welcome links and referral context on the public signup host.
+  // Personal-environment API authorization remains unchanged.
+  if (url.hostname==="my.c3field.online" && url.pathname.replace(/\/$/, "")==="/connect" && ["GET","HEAD"].includes(request.method)) {
+    const target=new URL("https://c3field.online/connect")
+    target.search=url.search
+    return new Response(null,{status:307,headers:{location:target.href,"cache-control":"no-store"}})
+  }
   const operatorEntry=url.hostname==="c3ops.c3field.online" && url.pathname==="/operator-entry"
   const visitorPage=isC3FieldHost(url.hostname) && ["GET","HEAD"].includes(request.method)
     && !url.pathname.startsWith("/api/") && url.pathname!=="/api" && !operatorEntry

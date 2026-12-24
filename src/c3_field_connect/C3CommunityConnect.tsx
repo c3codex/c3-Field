@@ -101,10 +101,12 @@ function C3CommunityConnectSurface({initiativeSurface}:{initiativeSurface:Initia
   }
 
   if (!environment && !loadFailed) return <main className="c3-connect-shell c3-connect-held"><p className="c3-connect-width" role="status">Loading…</p></main>
-  if (!environment?.available) return <HeldUnknownC3FieldRoute pathname="/" />
+  if (!environment?.available) return <main className="c3-connect-shell c3-connect-held"><section className="c3-connect-width" role="status"><h1>Current State signup</h1><p>The signup service is temporarily unavailable. Please try again.</p><a href="https://welcome.c3field.online/">Return to Welcome</a></section></main>
   const pct47StandaloneReady=initiativeSurface?.initiativeKey==="47pct"&&!!initiativeSurface.publicPresentation
-  if (publicStage!=="intro" && !pct47StandaloneReady && !presentation && !presentationFailed) return <DnrBackdrop/>
-  if (publicStage!=="intro" && !pct47StandaloneReady && (!presentation || presentationFailed)) return <DnrBackdrop/>
+  // The existing Connect package supplies the form and consent. Optional
+  // public presentation must not prevent individual signup.
+  if (publicStage==="landing" && !pct47StandaloneReady && !presentation && !presentationFailed) return <main className="c3-connect-shell c3-connect-held"><p className="c3-connect-width" role="status">Loading…</p></main>
+  if (publicStage==="landing" && !pct47StandaloneReady && (!presentation || presentationFailed)) return <main className="c3-connect-shell c3-connect-held"><section className="c3-connect-width"><h1>c3 Field</h1><p>This presentation is temporarily unavailable.</p><button className="c3-connect-button" type="button" onClick={()=>setPublicStage("connect")}>Create your Current State</button></section></main>
   const { copy, assets } = environment
   // Initiative projection remains held until independently registered; ordinary individual Connect stays available.
   const initiatives: typeof environment.initiatives = []
@@ -243,9 +245,9 @@ function C3CommunityConnectSurface({initiativeSurface}:{initiativeSurface:Initia
       {environment.reviewOnly && <div className="c3-connect-review" role="note">Implementation preview · Connecting is not open. Submissions are not saved.</div>}
 
       <header className="c3-connect-header c3-connect-width">
-        <a href="/" className="c3-connect-identity" aria-label={presentation?.brand+" home"}>
+        <a href="https://welcome.c3field.online/" className="c3-connect-identity" aria-label={(presentation?.brand || "c3 Field")+" home"}>
           {presentation?.media_roles.handcrafted_emblem && !emblemFailed && <img src={"/api/free-media?asset="+presentation.media_roles.handcrafted_emblem} alt="" onError={() => setEmblemFailed(true)} width="54" height="54" />}
-          <span>{presentation?.brand}</span>
+          <span>{presentation?.brand || "c3 Field"}</span>
         </a>
         <nav className="c3-connect-public-nav" aria-label="Public">
           {presentation?.navigation.filter(item=>["/community-potential","/privacy","/contact"].includes(item.route)).map(item=><a key={item.route} href={item.route}>{item.label}</a>)}
@@ -256,8 +258,8 @@ function C3CommunityConnectSurface({initiativeSurface}:{initiativeSurface:Initia
       <ConnectPavilion />
       <section id="connect" className="c3-connect-panel c3-connect-width" aria-labelledby="c3-connect-form-title">
         <div className="c3-connect-form-intro" style={presentation?.media_roles.connect_room ? {backgroundImage:`linear-gradient(90deg,rgba(9,12,14,.88),rgba(9,12,14,.58)),url("/api/free-media?asset=${presentation.media_roles.connect_room}")`} : undefined}>
-          <p className="c3-connect-kicker">CONNECT</p>
-          <h1 id="c3-connect-form-title">{presentation?.connect_presentation?.hero_title ?? copy.heroTitle}</h1>
+          <p className="c3-connect-kicker">CURRENT STATE</p>
+          <h1 id="c3-connect-form-title">Create your Current State</h1>
           {presentation?.connect_presentation?.hero_body && <p className="c3-connect-form-lead">{presentation.connect_presentation.hero_body}</p>}
           <p className="c3-connect-form-meaning">{copy.encounterIntro}</p>
         </div>
