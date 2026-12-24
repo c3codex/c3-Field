@@ -1,20 +1,20 @@
-✔ qualified public member reuses existing custody without a parallel asset record (8.711176ms)
-✔ wrong kind refuses before custody transport (0.800011ms)
-✔ wrong role refuses before custody transport (0.500401ms)
-✔ wrong member refuses before custody transport (0.261142ms)
-✔ wrong asset refuses before custody transport (0.364257ms)
-✔ changed hash refuses before custody transport (0.373802ms)
-✔ private release refuses before custody transport (0.429956ms)
-✔ wrong custody refuses before custody transport (0.476456ms)
-✔ wrong bucket refuses before custody transport (0.54567ms)
-✔ path traversal refuses before custody transport (0.742075ms)
-✔ wrong version refuses before custody transport (0.587933ms)
-✔ wrong type refuses before custody transport (0.27949ms)
-✔ oversized refuses before custody transport (0.161583ms)
-✔ wrong dimensions refuses before custody transport (0.102014ms)
-✔ missing or duplicate public member refuses (1.257639ms)
-✔ private or unresolved projection cannot become public glyph authority (1.566944ms)
-✔ the exact Git-deployed approved WebP may use content-addressed Pages custody (0.922326ms)
+✔ qualified public member reuses existing custody without a parallel asset record (11.557589ms)
+✔ wrong kind refuses before custody transport (0.740088ms)
+✔ wrong role refuses before custody transport (0.340915ms)
+✔ wrong member refuses before custody transport (0.408106ms)
+✔ wrong asset refuses before custody transport (0.47011ms)
+✔ changed hash refuses before custody transport (0.433755ms)
+✔ private release refuses before custody transport (0.300704ms)
+✔ wrong custody refuses before custody transport (0.81407ms)
+✔ wrong bucket refuses before custody transport (0.492003ms)
+✔ path traversal refuses before custody transport (1.517402ms)
+✔ wrong version refuses before custody transport (0.908302ms)
+✔ wrong type refuses before custody transport (0.324791ms)
+✔ oversized refuses before custody transport (0.647197ms)
+✔ wrong dimensions refuses before custody transport (0.313624ms)
+✔ missing or duplicate public member refuses (0.759206ms)
+✔ private or unresolved projection cannot become public glyph authority (0.396629ms)
+✔ the exact Git-deployed approved WebP may use content-addressed Pages custody (0.809462ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -22,4 +22,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 161.525196
+ℹ duration_ms 214.867191

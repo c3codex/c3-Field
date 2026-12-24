@@ -1,0 +1,26 @@
+{
+  "standing": "formed_schema_pass_not_registered",
+  "source_commit": "e544105468391bde18ca3e07b26da33349312f08",
+  "pac_key": "c3field_welcome_c3webpac_v3",
+  "predecessor_pac_key": "c3field_welcome_c3webpac_v2",
+  "predecessor_registration_sha256": "072bf6138eed9fb8149efcdc58f5f3c2736756759b176d599a2a7203a69a8b17",
+  "source_sha256": "2f4e10e2bcf65226330c6dd3a87138faddbeaa0f6a9fd0b508aef38d88d83e7f",
+  "projection_sha256": "92fe6d87bb521e7c0cfefdf5f29fd55337d686d1bfac8039acf699086e2cfddf",
+  "presented_registration_sha256": "36f57fe949b3cb8dcb64494e9bb969f3b8e94c41d9517a1e1e4769a47f00d0b8",
+  "member_count": 14,
+  "glyph_placements": 5,
+  "schema_result": {
+    "standing": "PASS",
+    "schema_key": "pac_schema_c3webpac_v1_2",
+    "unresolved": [],
+    "rule_language_version": "v1"
+  },
+  "designpac_retained": "c3field_public_landing_designpac_v1",
+  "registered": false,
+  "effect_authority_created": false,
+  "required_native_operation": "register_exact_pac",
+  "existing_source_oar2_ref": "oar2_welcome_revision_codex_20261216_001",
+  "existing_invocation": "role_call_973729ed2c2212f8f0d7692ee376d9ed5a3701b82b163b897fa570aa9f6f17ec",
+  "native_receipt": null,
+  "existing_other_proposals": "Do not admit competing v3 candidates; this formed successor continues the existing W02 source and current v2 predecessor. Preserve proposal history."
+}
