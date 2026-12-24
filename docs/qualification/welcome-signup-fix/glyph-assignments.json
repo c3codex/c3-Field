@@ -1,5 +1,5 @@
 {
-  "status": "source_assignment; pending effective WebPAC/media binding and hosted deployment",
+  "status": "two-resource-glyph supplement only; not the complete existing W02 placement map and not effective admission",
   "source_commit": "d30bc8364a54b347a603cdc06758f8bbfffad46a",
   "preserve_designpac": "c3field_public_landing_designpac_v1",
   "assignments": [
@@ -27,5 +27,9 @@
       "fit": "contain",
       "source_master_sha256": "99821e78e61afcfe9e94d231dd5fde3102c4c985a69e90ad901c419d0842262d"
     }
-  ]
+  ],
+  "existing_placement_map": "retained-w02/Chapter-Glyph-Placement.json",
+  "existing_reuse_directive": "retained-w02/Reuse-And-Return.md",
+  "existing_glyph_inventory": "retained-w02/Eight-Glyph-Inventory.json",
+  "precedence": "Preserve established placements and exact reused versions. Later approved Charter/21 supplement adds resource glyphs to the earlier text-only reading slots; it does not replace the other established placements."
 }

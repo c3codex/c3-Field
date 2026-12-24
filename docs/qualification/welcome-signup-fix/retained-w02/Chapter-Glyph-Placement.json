@@ -1,0 +1,106 @@
+{
+  "scope": "W02_review_only",
+  "effects_authorized": false,
+  "placements": [
+    {
+      "chapter": "01",
+      "chapter_id": "arrival",
+      "action": "Create Your Environment",
+      "glyph": "current-state",
+      "treatment": "reuse",
+      "destination": "native_formation_W04",
+      "presence": "not_in_chapter_actions",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "01",
+      "chapter_id": "arrival",
+      "action": "Explore the Field",
+      "glyph": "c3-tree",
+      "treatment": "reuse",
+      "destination": "internal:#explore",
+      "presence": "chapter_anchor_exists_not_in_chapter_actions",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "02",
+      "chapter_id": "current-state",
+      "action": "Create Your Environment",
+      "glyph": "current-state",
+      "treatment": "reuse",
+      "destination": "native_formation_W04",
+      "presence": "not_in_chapter_actions",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "03",
+      "chapter_id": "principles",
+      "action": "Read the Charter of Coherence",
+      "glyph": null,
+      "treatment": "text_only",
+      "destination": "https://welcome.c3field.online/charter-of-coherence",
+      "presence": "exact_existing_action",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "04",
+      "chapter_id": "possibilities",
+      "action": "21 of Coherence",
+      "glyph": null,
+      "treatment": "text_only",
+      "destination": "https://welcome.c3field.online/the-21-of-coherence",
+      "presence": "existing_action_keep_current_label_and_url",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "04",
+      "chapter_id": "possibilities",
+      "action": "Measures Registry",
+      "glyph": "measures-registry-mark",
+      "treatment": "reuse",
+      "destination": "existing_MR_destination_subject_to_exact_binding",
+      "presence": "not_in_chapter_actions",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "05",
+      "chapter_id": "explore",
+      "action": "MDM",
+      "glyph": "mdm-identity",
+      "treatment": "reuse",
+      "destination": "https://mdm.c3field.online/",
+      "presence": "existing_highlight",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "05",
+      "chapter_id": "explore",
+      "action": "unDrifted",
+      "glyph": "undrifted-identity",
+      "treatment": "reuse",
+      "destination": "https://undrifted.measuresregistry.com/",
+      "presence": "existing_highlight",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "06",
+      "chapter_id": "founders-ground",
+      "action": "Request Founders Meeting",
+      "glyph": "connect",
+      "treatment": "reuse",
+      "destination": "existing_meeting_request_overlay_only",
+      "presence": "not_in_chapter_actions",
+      "public_binding_admitted": false
+    },
+    {
+      "chapter": "07",
+      "chapter_id": "closing",
+      "action": "Create Your Environment",
+      "glyph": "current-state",
+      "treatment": "reuse",
+      "destination": "native_formation_W04",
+      "presence": "not_in_chapter_actions",
+      "public_binding_admitted": false
+    }
+  ]
+}
