@@ -1,0 +1,47 @@
+# ONE · Occupied Environment Relational Passage — interim OAR1 evidence
+Execution instance C1ME-RELATIONAL-PASSAGE-20261225-01 · executed_by Kario · 2026-12-25
+OAR2 Drive 1FBjZHGGGzfmVze-X6iyRkaLO5wDej3Ev · CanCom/kario · 6,391 bytes
+OAR2 SHA-256 d8320a49bd678bd7cf4a4e1a5e07f98b9530ddbcdca9d286d5bc11c8c83273d5 (companion 1gXphWzTtEKG0E3gxO7sdiw10ZHLQvbZi and raw bytes independently matched).
+Return CanCom/cancom · Chazz independent review · op044 disposition. Interim, not closure.
+
+## Objective and preflight
+Complete P01–P13 on a genuinely occupied C1ME environment through its persistent SRC, authorized SRC1 and receiving Pavilion. Prior 41 checks are immutable evidence at 2b736c28249da998cd10c7f1d6cacd272afcd230. Two prior test expectations (successor requires fresh authorization and another CURRENT) are superseded, not erased. The other impacted paths were rechecked. The transfer authorizes preparation; exact maintenance and production effects remain separately held. MGS for the maintenance occurrence is HELD pending exact review and disposition, not participant MGS requalification. Existing native owner gateway, native ProfilePAC document/NotChazz/postread, immutable owner-decision history and CURRENT primitive remain applicable. No new writer/role, governing class, OAR2, or new registration per ordinary participant revision.
+
+Read-only live preflight: native owner decision c741cd8f7d4d64cefa6635d4af3a1bf4c456bd598c481a0b9d228ae24606598f; CURRENT validator a39fa5f9958b89370be460ccbae21b86f579a3b7c99ed4f535e2622d092fbaac; authenticated gateway e1910a9f6092d9a072e7ee13a1068befbc56bf58d4bd3efbca753a125a8d7555; native postread 8bf361bc1fa3dcd4c18241e9c3d73a95296df4f23812abad6a8df990f7531e5a. No active directory contract, registration receipt, adapter or projection CURRENT. All eight queried private relations enable RLS and have no applicable public/anon policy; anon lacks protected schema USAGE and BYPASSRLS. Read-only SET LOCAL ROLE anon returned zero private PACs, profiles, access grants and individual EnvPACs; private persistence and CURRENT state table reads refused. Native private profile and owner operation RPCs are not anonymously executable. Service_role has SELECT and BYPASSRLS: previous proposed service-role transport fails strict receiving isolation. No private row contents or credentials read.
+
+## Action
+The registered native document holds stable profile_key and owner/environment metadata, and the actual protected v2 successor writer preserves profile_key and binds supersedes_pac_key. Derive a stable proposed persistent SRC identity from that qualified PAC-held data; each exact occurrence still binds current source registration digest, boundary evaluation, state hash, card digest, destination, contract and selected field set. Continuing scope identity uses stable profile identity plus exact owner, environment, protected recipient, contract and permitted fields. Follow only a verified unique native successor chain, checking original and effective native source qualification and withdrawal; refuse missing or tampered ancestry. The existing private owner-decision writer persists the exact initial scoped decision and its CURRENT; subsequent routine qualified source revision changes projection without an additional decision or accrual. Identical-scope reauthorization after withdrawal retains the original receipt. Scope expansion requires explicit occupant authorization and a distinct qualified scope, not an automatic effect. Initial scope still requires authentic review/approval/authorization. Historical source evidence is not mutated. This explicitly addresses Non-Fixation, not historical authority reuse.
+
+Privacy correction: previous review endpoint functions/api/c3-field-profile-cards.ts sends SUPABASE_SERVICE_ROLE_KEY to DB. Do not install that privileged endpoint for the Pavilion. Proposed public browser renderer invokes the one bounded projection RPC through the public anon key only; no owner token, secret key, private query or independent environment access in the receiver. Public return contains selected fields, opaque stable handle and card digest, not private source, grant, scope or evidence. Protected correspondence lives inside the Registry verifier; its helper is not callable by anon. Exact forward guard checks anon is not privileged, private schema not exposed and relevant eight RLS policy boundaries. No changes to unrelated shared worker secrets. Build must use verified public VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY and omit the previous service-role route; hosted config/CSP and real ingress remain to be verified. Browser replaces pages, clears on hide, revalidates on resume and within 30s while visible; cannot recall external saved copies.
+
+## Result per passage
+| ID | Isolated evidence / actual status |
+|---|---|
+| P01 | Existing gateway and two synthetic owner contexts tested; actual authenticated occupancy OPEN. |
+| P02 | Recovered native postread and protected exact source checks; actual identity/MGS/source receipt remains subject to occupant encounter. |
+| P03 | Stable SRC identity derives from PAC-held native profile_key + owner/environment, exact postread & boundary evaluation; independent acceptance of that computational representation and actual PAC correspondence OPEN. No old generic SRC record fabricated. |
+| P04 | Protected head, owner relationship and explicit public consent; two owners and renewal/refusal qualified in isolation. Live occupant authorization HELD. |
+| P05 | Exact SRC1 fields, recipient, contract, original/effective identity and digests verified; missing/tampered evidence refuses. |
+| P06 | Initial qualifying authorization accrues once via actual recovered NotChazz/CURRENT/commit guards. Exact replay and same relationship after succession/withdrawal accrue no duplicate; explicit distinct expansion is a separate authorization. Actual CURRENT receipt OPEN. |
+| P07 | Recovered FREE, directory candidate and exact C1 schema evaluator PASS. Live directory receipt absent and no deployed RPC. |
+| P08 | Selected public card resolved in synthetic DB via anon RPC. Actual signed-out hosted Pavilion visibility OPEN. |
+| P09 | Actual live anon aggregate and policy checks PASS; candidate removes broad service-role carrier. Synthetic anon cannot read originating private data or invoke private verifier. Actual hosted public configuration, CORS/CSP and response boundary still to prove. |
+| P10 | Qualified successor moves the same opaque public handle and approved fields; stable SRC identity, original receipt, no duplicate CURRENT. Broken/tampered lineage refuses. |
+| P11 | Unapproved field withheld; distinct explicit scope expansion verified. Actual occupant consent is required. |
+| P12 | Fresh withdrawal after succession removes listing, retains original history; no stale pagination merge. Actual hosted cache and withdrawal not yet verified. |
+| P13 | No C2 advance created; target individual eligibility must resolve specific registered projection-to-C2 qualification after P08 and before withdrawal. Active c2me_initial_environment_current_binding_v1 describes system contribute environment formation, not individual projection eligibility; it cannot substitute. No individual rule found in bounded named-function/process read. Recover applicable governing correspondence or complete its computational expression; withdrawal effect on continuing C2 separately determined. |
+
+49/49 PostgreSQL PGlite isolated groups PASS (actual recovered protected routines, matching catalog pre/postimages, RLS fixture, complete strict Forward, Readback, pre-effect Recovery, re-Forward and post-effect Recovery refusal), public transport test PASS. Fixtures are synthetic; provider and grant rows are not true occupant evidence. No live SQL mutation, new Registry standing, installation, public projection, C2 transition, or shared Pages deployment. No Recovery executed against production.
+
+## Exact candidate
+Forward b5240b5dd8a493e61f40bcbb86e2da3dd0726b3fb02907c346eec201a070faaa
+Recovery 3cb9dfa0d07f9e0622577a4968d6e5f491f78dd19115f523b54e2315f05ef677
+Readback 54b7404b2bec0bdfb357f90cca7bb1ffba42f4da29b5fc735b3963e2e9dd1132
+Contract canonical 9c29b3d4c7c579d2f0925f8b56ecdbab2bdde0445fd30459c3d54cb2bda38060
+Projection canonical 21a438abc5f28ede954c98f99e14e6d192c3251110e7eba840fda1c323d8c93d
+Projection raw 93903722cd60c5f1da438d3b609de8790bc7601178fb1bac925b3f861d90b9d6
+Directory presented raw 9f899fddc749209e45afc87bd07a029d47693eba0952e4bcff619621be5677b6
+Directory canonical 0a645e8fbb3ea1ee55e27862a81b99ad173ef8c5e6c26412b536a8aa9bc5035a
+Actual registered schema evaluator pac_schema_c3webpac_v1_1 PASS, unresolved [] (read-only). Holds exact receiving model and proposed existing DesignPAC, scope unchanged; not registered. Runtime source review commit 0abdd5a9e72e7ad90f0ed43c1877dd944b3ecd7f, formation projection source commit 1e52e69391f401d6da0345cccfe120f0214c7d90.
+
+NEXT: Chazz exact review of revised maintenance and proposed PAC-held SRC correspondence; exact op044 Forward-only disposition; protected contract/directory admission; qualified public build/receipt and actual owner encounter. P13 governing rule correspondence and eligibility must be demonstrated before withdrawal. Welcome -> Connect -> authenticated occupied C1 continuity and private field exclusion must be proven live. Keep this instance open. No automatic production effects.
