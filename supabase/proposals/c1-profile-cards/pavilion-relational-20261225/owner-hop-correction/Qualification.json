@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Reviewed owner replacement reproduces native 42501 with sealed maintenance role",
+    "Unmodified production guard refuses nonmatching fixture",
+    "Exact reviewed owner postimage installed by transaction-bound owner hop; original ACL and membership restored",
+    "Exact Recovery owner preimage restored and role seal preserved",
+    "Forward and Recovery reapply without privilege retention",
+    "Forced failure during temporary owner hop rolls back all changes"
+  ],
+  "fixtureAclSha256": "a824058a69b33a3e20e85bc863446fce8c6bf3936402cc8404840dda963c9d53",
+  "originalProductionAclSha256": "de0bd6e4b4ed48d256096616894d4484e85520a1b27fa31505f138e830b1a660",
+  "substitutions": [
+    "fixture maintenance role fixture_maint and grantor postgres",
+    "fixture-specific schema ACL digest only in test wrappers"
+  ],
+  "ownerPreimage": {
+    "sha": "c741cd8f7d4d64cefa6635d4af3a1bf4c456bd598c481a0b9d228ae24606598f",
+    "owner": "c3_registry_operator_disposition_writer_v2",
+    "acl": "{c3_registry_operator_disposition_writer_v2=X/c3_registry_operator_disposition_writer_v2}"
+  },
+  "ownerPostimage": {
+    "sha": "979407422cb5f361e7b2f6726dd6e3c46ed4c826bcdfb95ce789b33d1b89d5c1",
+    "owner": "c3_registry_operator_disposition_writer_v2",
+    "acl": "{c3_registry_operator_disposition_writer_v2=X/c3_registry_operator_disposition_writer_v2}"
+  },
+  "environment": "PostgreSQL 17.5 synthetic catalog; exact actual owner function pre/post bodies, unchanged prior structural artifacts; targeted owner-hop correction only; prior 49 intact",
+  "prior49Retained": true,
+  "productionMutated": false
+}
