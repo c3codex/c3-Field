@@ -1,0 +1,14 @@
+{
+  "canonical_host": "c3field.online",
+  "canonical_path": "/connect",
+  "authority_effect": "none",
+  "release_state": "public",
+  "frontend_invention": false,
+  "profile_card_directory": {
+    "contract_key": "c1_profile_card_encounter_v1",
+    "contract_sha256": "9c29b3d4c7c579d2f0925f8b56ecdbab2bdde0445fd30459c3d54cb2bda38060"
+  },
+  "source_policy": "continuing_owner_scoped_SRC1_current_qualified_ProfilePAC_lineage_selected_fields_only",
+  "qualification": "C1_source_verified_C2_passage_held",
+  "C2_authorized": false
+}
