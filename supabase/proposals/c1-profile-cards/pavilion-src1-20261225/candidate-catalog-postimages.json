@@ -1,0 +1,51 @@
+[
+  {
+    "nspname": "public",
+    "proname": "c3_validate_current_accrual_v1",
+    "sha": "0d8f086955a31212346dda060f420b19efa050ca6566d19d8178ad424d7680a4",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,c3_registry_notchazz_native_writer_v2=X/postgres}"
+  },
+  {
+    "nspname": "c3_registry_pac_internal",
+    "proname": "native_profile_owner_decision_v1",
+    "sha": "1e2e3c073bcac698c68018750ed677a4930d70d46cf1d3301990727ae1bec349",
+    "owner": "c3_registry_operator_disposition_writer_v2",
+    "acl": "{c3_registry_operator_disposition_writer_v2=X/c3_registry_operator_disposition_writer_v2}"
+  },
+  {
+    "nspname": "c3_registry_pac_internal",
+    "proname": "profile_card_authorization_current_v1",
+    "sha": "7727fd5ca20e3b0649a1b8680ffedf1a17b96cf00cac91648df20652fb88fc21",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "nspname": "c3_registry_pac_internal",
+    "proname": "profile_card_contract_v1",
+    "sha": "4f55b7ada61a5a737312cd40b5645f51982bd2d646697c0a2e7aaf3e457684df",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,c3_registry_operator_disposition_writer_v2=X/postgres}"
+  },
+  {
+    "nspname": "c3_registry_pac_internal",
+    "proname": "profile_card_src1_witness_v1",
+    "sha": "816c20315c3d4932e6c14b28fb884cd45f33e32d6a88e85cd01b5cada4e5c193",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,c3_registry_operator_disposition_writer_v2=X/postgres}"
+  },
+  {
+    "nspname": "c3_registry_pac_internal",
+    "proname": "read_profile_cards_v1",
+    "sha": "7a230279f71dcfb1efa713a527aacdb41e3b90d0bb062d55fb299f272773145f",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "nspname": "public",
+    "proname": "read_registered_profile_cards_v1",
+    "sha": "b029c35cc36326c51ae218501ea11d6a47e6ba2db6d5728f2ba3dad670ed1187",
+    "owner": "postgres",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  }
+]
