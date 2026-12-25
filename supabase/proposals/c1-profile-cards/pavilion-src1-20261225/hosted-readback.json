@@ -1,0 +1,21 @@
+{
+  "scope": "signed-out GET, no participant input or account data",
+  "routes": [
+    {
+      "route": "https://c3field.online/connect",
+      "status": 200,
+      "type": "text/html",
+      "bytes": 3074,
+      "sha256": "4b7ff3a5edf1555d43d7f00dd1eb2ba8ccbee1c43f21cf786f061ebdb93a5909"
+    },
+    {
+      "route": "https://c3field.online/api/c3-field-profile-cards",
+      "status": 200,
+      "type": "text/html",
+      "bytes": 3074,
+      "sha256": "13540019490905782bfcd5345d9508f4edb5c79466891860490c6ada86a818f7"
+    }
+  ],
+  "bodies_equal": false,
+  "json_profile_cards_adapter_observed": false
+}
