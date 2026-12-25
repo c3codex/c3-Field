@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Original production schema ACL digest refuses synthetic fixture; rollback restores seals",
+    "Prior owner-hop candidate reproduces native catalog mismatch with exact provider default execute grants; rollback clean",
+    "Synthetic diagnostic alters only expected public RPC ACL in final guard: every other exact postimage matches; rollback only",
+    "Complete corrected Forward and readback pass with production-matching default privileges and sealed owner",
+    "Public reader execute is exactly anon plus owner; other managed default grant recipients refused",
+    "Native provider default ACL is unchanged",
+    "Complete pre-effect Recovery restores both reviewed predecessor definitions and role seal",
+    "Forward reapplication after Recovery succeeds with no retained privilege",
+    "Recovery refuses intervening consequential contract admission and preserves installed catalog",
+    "Forced failure while owner hop is active rolls back exact privilege and function changes"
+  ],
+  "fixtureAclSha256": "42cdd454c922b6053ab36dd91908e053ede73a9feaa44032d1017eff164f3ee5",
+  "originalProductionAclSha256": "de0bd6e4b4ed48d256096616894d4484e85520a1b27fa31505f138e830b1a660",
+  "substitution": "fixture-specific schema ACL digest in rehearsal copies only",
+  "environment": "PGlite PostgreSQL 17.5 synthetic catalog; maintenance postgres NOSUPERUSER, original supabase_admin-granted ADMIN true, INHERIT and SET false, role seal verified at every stage",
+  "prior49Retained": true,
+  "prior13Retained": true,
+  "observedUncorrectedRpcAcl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+  "correctedRpcAcl": "{postgres=X/postgres,anon=X/postgres}",
+  "providerDefaultAcl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+  "productionMutated": false
+}
