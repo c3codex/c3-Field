@@ -1,0 +1,1 @@
+Archive: C1-Relational-Passage-review.zip, 108680 bytes, SHA-256 b46396de4335066f960ecdec774d0b99ed09c7bee5c29f6faa3aa5bf2046d448. Independently base64-decode archive-part-00..04.b64 and concatenate in order; extract and check SHA256SUMS. Run npm ci and node scripts/qualify-profile-card-chain.mjs plus node scripts/qualify-public-receiver.mjs. Review only. No production effects.
