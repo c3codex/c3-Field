@@ -1,0 +1,30 @@
+[
+  {
+    "key": "c3field_public_presentation_mdm_visual_authority_v0_14",
+    "id": "1f71350e-65e1-443c-ac7e-01faccc4db8e",
+    "sha": "8fafc6516d140a2071e0f7f62811b5b1429b1761",
+    "custody": "github-private://c3codex/measures-of-inanna-governance/main/webpac/c3_field/c3field_public_presentation_mdm_visual_authority_v0_14.meta.md",
+    "bytes": 8573
+  },
+  {
+    "key": "c3field_current_environment_isolation_invariant_v0_1",
+    "id": "4e07eee5-7087-4bb4-8d42-349838abbbf4",
+    "sha": "6cd365972493458eeac53533209336d37be586e8",
+    "custody": "github-private://c3codex/measures-of-inanna-governance/main/webpac/c3_field/c3field_current_environment_isolation_invariant_v0_1.meta.md",
+    "bytes": 6087
+  },
+  {
+    "key": "c3_current_driven_encounter_resolution_architecture_v0_1",
+    "id": "02261965-1bda-47f1-bfd7-67efe3f94f0e",
+    "sha": "d71da7b1b6483059e584f2ff721e2244af4652d4",
+    "custody": "github-private://c3codex/measures-of-inanna-governance/main/webpac/c3_field/c3_current_driven_encounter_resolution_architecture_v0_1.meta.md",
+    "bytes": 6050
+  },
+  {
+    "key": "c1me_personal_environment_runtime_webpac_v1_0",
+    "id": "54c04175-a4aa-40a6-894b-c5e62beaafd5",
+    "sha": "a3a467fe9aaffe473e349a2a93e9f4ba3ead2c66",
+    "custody": "github-private://c3codex/measures-of-inanna-governance/main/webpac/c1me/c1me_personal_environment_runtime_webpac_v1_0.meta.md",
+    "bytes": 14117
+  }
+]
