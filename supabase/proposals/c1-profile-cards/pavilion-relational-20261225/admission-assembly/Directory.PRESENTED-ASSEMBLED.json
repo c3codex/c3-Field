@@ -1,0 +1,123 @@
+{
+  "pac_key": "c1me_universal_profile_card_directory_webpac_v1",
+  "envpac_key": "c3envpac_c1me_v0_1",
+  "pac_type": "c3WebPac",
+  "version": "v1",
+  "standing": "registered_complete",
+  "custody_uri": "github_file:c3codex/c3-Field@1e52e69391f401d6da0345cccfe120f0214c7d90:supabase/proposals/c1-profile-cards/pavilion-relational-20261225/directory-presentation.candidate.json",
+  "source_authority": "measures_of_inanna",
+  "schema_key": "pac_schema_c3webpac_v1_1",
+  "architecture_version": "v1.1",
+  "custodian_subject_type": "system",
+  "custodian_subject_key": "c3_field",
+  "custody_provider": "github",
+  "authority_effect": "none",
+  "release_state": "public_release_authorized",
+  "execution_authority_state": "held",
+  "formation_state": "complete",
+  "return_evidence_required": true,
+  "owner_subject_type": "system",
+  "owner_subject_key": "c3_field",
+  "owner_environment_key": "env_c3_community_connect",
+  "is_effective": true,
+  "metadata": {
+    "governing_mgs": "c1me_minimum_governed_standard_v0_1",
+    "primary_six": [
+      "Identity",
+      "Ownership",
+      "Custody",
+      "Verification",
+      "Relationship",
+      "Persistence"
+    ],
+    "source_runtime_commit": "3e28398b040df12100c73e0461ba054cc28db0a6",
+    "formation_source_commit": "1e52e69391f401d6da0345cccfe120f0214c7d90",
+    "participant_ownership_transferred": false,
+    "participant_sources_embedded": false,
+    "C2_authorized": false,
+    "projection_source_raw_sha256": "93903722cd60c5f1da438d3b609de8790bc7601178fb1bac925b3f861d90b9d6",
+    "qualification": "C1_source_verified_C2_passage_held"
+  },
+  "model_bindings": [
+    {
+      "env_key": "env_c3_community_connect",
+      "circuit_key": "c1",
+      "relation_role": "profile_card_directory_only"
+    }
+  ],
+  "members": [
+    {
+      "member_key": "c1me_universal_profile_card_directory_webpac_v1:presentation_manifest",
+      "member_kind": "record",
+      "member_role": "presentation_manifest",
+      "standing": "active",
+      "required": true,
+      "custody_provider": "github",
+      "custody_identifier": "c3codex/c3-Field",
+      "custody_location": "github_file:c3codex/c3-Field@1e52e69391f401d6da0345cccfe120f0214c7d90:supabase/proposals/c1-profile-cards/pavilion-relational-20261225/directory-presentation.candidate.json",
+      "integrity_algorithm": "sha256",
+      "integrity_value": "93903722cd60c5f1da438d3b609de8790bc7601178fb1bac925b3f861d90b9d6",
+      "release_scope": "registered",
+      "metadata": {
+        "canonical_host": "c3field.online",
+        "canonical_path": "/connect",
+        "authority_effect": "none",
+        "release_state": "public",
+        "frontend_invention": false,
+        "profile_card_directory": {
+          "contract_key": "c1_profile_card_encounter_v1",
+          "contract_sha256": "9c29b3d4c7c579d2f0925f8b56ecdbab2bdde0445fd30459c3d54cb2bda38060"
+        },
+        "source_policy": "continuing_owner_scoped_SRC1_current_qualified_ProfilePAC_lineage_selected_fields_only",
+        "qualification": "C1_source_verified_C2_passage_held",
+        "C2_authorized": false
+      }
+    }
+  ],
+  "relations": [
+    {
+      "relation_type": "design_package",
+      "target_kind": "pac",
+      "target_key": "c1me_current_state_connect_app_experience_designpac_v2",
+      "standing": "active",
+      "metadata": {
+        "registration_sha256": "cec185a616e7bc2bb9abb60763aa20119fe83681aa77332310449f345ceb4484"
+      }
+    }
+  ],
+  "encounter_scopes": [
+    {
+      "free_call_key": "c3_public_webpac_encounter",
+      "encounter_key": "c1_profile_card_directory",
+      "surface_type": "c3_field",
+      "selector_type": "encounter",
+      "selector_value": "c1_profile_card_directory",
+      "standing": "active"
+    }
+  ],
+  "free_projections": [
+    {
+      "free_call_key": "c3_public_webpac_encounter",
+      "encounter_key": "c1_profile_card_directory",
+      "surface_type": "c3_field",
+      "selector_type": "encounter",
+      "selector_value": "c1_profile_card_directory",
+      "standing": "active",
+      "projection": {
+        "canonical_host": "c3field.online",
+        "canonical_path": "/connect",
+        "authority_effect": "none",
+        "release_state": "public",
+        "frontend_invention": false,
+        "profile_card_directory": {
+          "contract_key": "c1_profile_card_encounter_v1",
+          "contract_sha256": "9c29b3d4c7c579d2f0925f8b56ecdbab2bdde0445fd30459c3d54cb2bda38060"
+        },
+        "source_policy": "continuing_owner_scoped_SRC1_current_qualified_ProfilePAC_lineage_selected_fields_only",
+        "qualification": "C1_source_verified_C2_passage_held",
+        "C2_authorized": false
+      },
+      "projection_sha256": "21a438abc5f28ede954c98f99e14e6d192c3251110e7eba840fda1c323d8c93d"
+    }
+  ]
+}
