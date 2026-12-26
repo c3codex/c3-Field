@@ -1,0 +1,74 @@
+{
+  "instance": "C1ME-RELATIONAL-PASSAGE-20261225-01",
+  "executed_by": "Kario",
+  "disposition": "Approve exact native ACL corrected C1 Forward only",
+  "operator_message": "Sentinel_6a4526625fdc81919cd21d9036d3518f",
+  "review": {
+    "id": "1vNdy-LHYcOwt15SDTYlN_EnU4R6mBZFo7vD0kzvv0z0",
+    "status": "ACT — technical delta CLEAR; documentary review, no independent rerun"
+  },
+  "candidate_commit": "939a026245ac2e460544a8bd2cebc251c76be007",
+  "forward": {
+    "bytes": 86779,
+    "sha256": "1363ca6b5fe90c63ef518f088e2157e8a540427199289bde6aba6d54f1b44c11",
+    "execution": "exact Forward submitted once, success",
+    "result": [
+      {
+        "pg_advisory_xact_lock": ""
+      }
+    ]
+  },
+  "readback": {
+    "bytes": 6465,
+    "sha256": "93fc18fc43ed74f5c293ee1c85aad8c63510fc33881178f3288296ff90baa345",
+    "result": [
+      {
+        "result": "pavilion_candidate_catalog_corresponds"
+      }
+    ]
+  },
+  "native_preflight": [
+    {
+      "result": "preimages_match",
+      "receipt_count": 14,
+      "authenticated_inherits_anon": false,
+      "service_role_inherits_anon": false,
+      "authenticated_inherits_postgres": false,
+      "service_role_inherits_postgres": false
+    }
+  ],
+  "independent_postcommit_query": [
+    {
+      "verified_at": "2026-12-26 00:14:35.195061+00",
+      "readback_role": "postgres",
+      "anon_execute": true,
+      "authenticated_execute": false,
+      "service_role_execute": false,
+      "public_reader_acl": "{postgres=X/postgres,anon=X/postgres}",
+      "registration_receipts": 14,
+      "directory_receipts": 0,
+      "active_contracts": 0,
+      "src1_occurrences": 0,
+      "projection_accruals": 0,
+      "restored_membership": [
+        {
+          "set": false,
+          "admin": true,
+          "grantor": "supabase_admin",
+          "inherit": false
+        }
+      ],
+      "restored_schema_acl": "de0bd6e4b4ed48d256096616894d4484e85520a1b27fa31505f138e830b1a660",
+      "unchanged_defaults": [
+        {
+          "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+          "schema": "public"
+        }
+      ]
+    }
+  ],
+  "standing": "ACT — verified Forward installation only",
+  "retained_checks": "49+13+10; no repetition",
+  "mutation_accounting": "Two reviewed replacements and six additions, no permanent privilege expansion; no directory admission, contract registration, FREE effect, hosting change, participant authorization, or accrual; Recovery not executed.",
+  "next": "Qualified contract/directory admission using existing governed passage; resolve public layout correspondence without exposing private DesignPAC; FREE and hosted verification; authentic occupied C1ME live passage; C2 remains INIT-specific."
+}
