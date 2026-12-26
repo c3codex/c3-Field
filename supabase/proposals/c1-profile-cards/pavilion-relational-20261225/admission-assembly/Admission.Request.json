@@ -1,0 +1,135 @@
+{
+  "instance": "C1ME-RELATIONAL-PASSAGE-20261225-01",
+  "oar2": {
+    "drive_file": "1FBjZHGGGzfmVze-X6iyRkaLO5wDej3Ev",
+    "sha256": "d8320a49bd678bd7cf4a4e1a5e07f98b9530ddbcdca9d286d5bc11c8c83273d5"
+  },
+  "status": "prepared_not_admitted",
+  "installed_substrate": {
+    "commit": "18080781f2800faeacc9c5cdf1b5b554e5e7ec77",
+    "forward_sha256": "1363ca6b5fe90c63ef518f088e2157e8a540427199289bde6aba6d54f1b44c11"
+  },
+  "directory": {
+    "source_commit": "ecd6acbd4f1d68ac65c2b4c6b9a8483d8af468ff",
+    "path": "supabase/proposals/c1-profile-cards/pavilion-relational-20261225/admission-assembly/Directory.PRESENTED-ASSEMBLED.json",
+    "canonical_sha256": "a47a3e2ac2a97086e5f5320473ada327e4f222761076ee0179b4012c027c75d5",
+    "raw_sha256": "62cc0f20c5f0cdd2734608d7af1404456e417fd71105c2aee364dd2548665d6a",
+    "projection_sha256": "21a438abc5f28ede954c98f99e14e6d192c3251110e7eba840fda1c323d8c93d",
+    "prior_unregistered_request_sha256": "0a645e8fbb3ea1ee55e27862a81b99ad173ef8c5e6c26412b536a8aa9bc5035a",
+    "only_delta": "metadata.source_runtime_commit",
+    "runtime_commit": "3e28398b040df12100c73e0461ba054cc28db0a6",
+    "native_schema_and_lineage": "PASS"
+  },
+  "contract": {
+    "source_ref": "github_file:c3codex/c3-Field@1e52e69391f401d6da0345cccfe120f0214c7d90:supabase/proposals/c1-profile-cards/pavilion-relational-20261225/contract.candidate.json",
+    "raw_sha256": "641fde7e2499e1ad96082efbe9a47f8f35aa5ce4689461c786394b7b4c86ebbf",
+    "canonical_sha256": "9c29b3d4c7c579d2f0925f8b56ecdbab2bdde0445fd30459c3d54cb2bda38060",
+    "requested_registry_record": {
+      "process_key": "c1_profile_card_encounter_v1",
+      "process_family": "c3_field",
+      "title": "C1 universal Profile Card encounter contract v1",
+      "process_title": "C1 universal Profile Card encounter contract v1",
+      "process_scope": "Read-only public selected-field projection under continuing authorized SRC1; independent participant ownership, no C2 eligibility or authority",
+      "status": "active",
+      "authority_state": "operator_confirmed_registered",
+      "required_oar_type": "oar2",
+      "requires_operator_confirm": true,
+      "requires_preflight": true,
+      "requires_oar1_closeout": true,
+      "source_path": "github_file:c3codex/c3-Field@1e52e69391f401d6da0345cccfe120f0214c7d90:supabase/proposals/c1-profile-cards/pavilion-relational-20261225/contract.candidate.json",
+      "metadata": {
+        "contract": {
+          "contract": "universal_profile_card_v1",
+          "receiving_pac_key": "c1me_universal_profile_card_directory_webpac_v1",
+          "receiving_envpac_key": "c3envpac_c1me_v0_1",
+          "free_call_key": "c3_public_webpac_encounter",
+          "selector_type": "encounter",
+          "selector_value": "c1_profile_card_directory",
+          "audience": "c3field_connect_canopy",
+          "access_scope": "public",
+          "discoverability": "listed",
+          "qualification": "C1_source_verified_C2_passage_held",
+          "consent_protocol": "public_profile_card_listing_v1",
+          "authorization_lifetime": "continuing_while_qualified",
+          "public_identifiers": "scoped_opaque_handle_and_selected_card_digest",
+          "persistent_src_binding": "native_profile_boundary_evaluation_v1",
+          "src1_handoff": "protected_owner_projection_decision_v1",
+          "current_accrual": "continuing_relationship_scope_once"
+        }
+      }
+    },
+    "note": "Requested post-admission standing only; no record currently exists. System admission is one-time; participant occurrences resolve via authorized SRC1."
+  },
+  "registered_basis": {
+    "manifest_source_key": "c3field_public_presentation_mdm_visual_authority_v0_14",
+    "manifest_sha256": "b3ea64913f4421473230d17e0368a231ccbe854b2c41baf0d9997139c031dad4",
+    "map_ref": "4e6c0b97a78356698325ef06fe9607a0d4ac1200",
+    "map_sha256": "0613b62e421ae5a23ca4ba846a0dd2a2afdc6f08ed6b066420d474d5a3c1a4e4",
+    "verified_sources": [
+      {
+        "key": "c3field_public_presentation_mdm_visual_authority_v0_14",
+        "sha256": "b3ea64913f4421473230d17e0368a231ccbe854b2c41baf0d9997139c031dad4",
+        "git_blob": "8fafc6516d140a2071e0f7f62811b5b1429b1761",
+        "bytes": 8573,
+        "ref": "main"
+      },
+      {
+        "key": "c3field_current_environment_isolation_invariant_v0_1",
+        "sha256": "b6f39449b18e25017b18ff90ecba268fc6f1462dc8a5a4422a958116a343e52e",
+        "git_blob": "6cd365972493458eeac53533209336d37be586e8",
+        "bytes": 6087,
+        "ref": "main"
+      },
+      {
+        "key": "c3_current_driven_encounter_resolution_architecture_v0_1",
+        "sha256": "56a20370aa9a9e592f9354b467ff2efc9e50d92e42a4c02789b27fa16aa23baf",
+        "git_blob": "d71da7b1b6483059e584f2ff721e2244af4652d4",
+        "bytes": 6050,
+        "ref": "main"
+      },
+      {
+        "key": "c1me_personal_environment_runtime_webpac_v1_0",
+        "sha256": "41d2621a92cc2065fa45c19d54330508de8807ea620c394ccee1e3639e35db39",
+        "git_blob": "a3a467fe9aaffe473e349a2a93e9f4ba3ead2c66",
+        "bytes": 14117,
+        "ref": "0e2d04b653e42208d6f2023a67422ea60ab11d3e"
+      }
+    ],
+    "root": {
+      "envpac_key": "c3envpac_c1me_v0_1",
+      "env_key": "env_c3_community_connect",
+      "standing": "effective",
+      "is_effective": true,
+      "owner_subject_type": "entity",
+      "owner_subject_key": "c3_community_partners_dao_llc",
+      "custodian_subject_type": "system",
+      "custodian_subject_key": "c3_field",
+      "root_sha": "1f020ab5979e59096d7a5ca2b3af39227bc01089dc82ec78fef882d85b735f06",
+      "schema_key": "pac_schema_c3webpac_v1_1",
+      "schema_sha": "20608d3e35d8ffae9ea47a0672ccfe16e9f022f4d33b679856b167d458166155",
+      "relational_circuit": "c1",
+      "environment_class": "c1_connect_environment",
+      "is_canonical": true,
+      "is_active": true
+    },
+    "layout": "Public landing DesignPAC v1 explicitly provides public typography, responsive presentation and qualified profile/butterfly affordance. C1 private DesignPAC v2 cited only for internal shared presentation provenance/owner preview; do not expose its private projection, assets or participant data. Exact public WebPAC projection unchanged. Determine whether the existing internal design relation is sufficient; no additional DesignPAC presumed necessary."
+  },
+  "preflight": {
+    "directory_receipts": 0,
+    "active_contracts": 0,
+    "exact_source_custody_events": 0,
+    "exact_role_calls": 0,
+    "exact_grants": 0,
+    "public_anon_receiver": {
+      "standing": "DNR",
+      "reason": "registered_FREE_required"
+    },
+    "prior_checks": "72 retained, transport test rechecked on exact archive, six source files read back"
+  },
+  "missing_native_passage": {
+    "source_review_ingress": "Existing retain_c1_016_source_evidence_v1 and retain_c1_016_review_evidence_v1 are pinned to 016 and two exact historical PACs; do not call with fabricated evidence or substitute credentials. Reuse previously qualified generic components and protected writers; actual authenticated authority/designation and independently attributable review are still required.",
+    "process_admission": "No SQL function inserting system_process_registry found in searched public and protected registration schemas. Resolve applicable existing registered process admission route/competent disposition before any mutation. Do not mark active via administrative substitution.",
+    "effects": "Exact prior Forward disposition did not authorize directory/contract admission, deployment or occupant consent. No new OAR2 or parallel authority."
+  },
+  "next": "Independent review of exact assembled candidate and source map, public layout correspondence and existing contract admission passage. Resolve authenticated source, review and occurrence disposition through applicable existing mechanisms. Then paired contract/directory admission, public FREE and hosted checks, genuine occupant."
+}
