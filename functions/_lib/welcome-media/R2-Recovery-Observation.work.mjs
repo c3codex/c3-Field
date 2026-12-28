@@ -10,7 +10,16 @@ const utf8=new TextDecoder('utf-8',{fatal:true});
 const te=new TextEncoder();
 const ORIGIN='https://zfihrspxvennjzazxcbj.supabase.co';
 const BRIDGE='https://welcome.c3field.online/api/welcome-media-observe';
-async function empty(req){if(req.body===null)return true;if(req.headers.get('content-length')!=='0')return false;const r=req.body.getReader();try{const x=await r.read();return x.done===true;}finally{await r.cancel().catch(()=>{});}}
+// A provider may represent an empty POST as null or an empty stream, with or
+// without Content-Length. Never accept any nonzero byte or unbounded input.
+async function empty(req){
+ const length=req.headers.get('content-length');if(length!==null&&length!=='0')return false;
+ if(req.body===null)return true;
+ const r=req.body.getReader();let timer;
+ const deadline=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);});
+ try{for(let i=0;i<4;i++){const x=await Promise.race([r.read(),deadline]);if(x===null)return false;if(x.done===true)return true;if(!(x.value instanceof Uint8Array)||x.value.byteLength!==0)return false;}return false;}
+ finally{clearTimeout(timer);void r.cancel().catch(()=>{});}
+}
 async function exact(req,marker){
  if(req.method!=='POST'||req.headers.get('x-c3-recovery-observation')!==marker||!(await empty(req)))throw Error('request');
  const authorization=req.headers.get('authorization'),event=req.headers.get('x-c3-event'),asset=req.headers.get('x-c3-asset'),sha=req.headers.get('x-c3-disposition-sha256');
@@ -34,38 +43,41 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Existing Pages observe route, no put/get/list/delete; null is explicit only
 // if the actual configured R2 HEAD resolved successfully.
 export function makeRecoveryStateBridge({bucket,anonKey,fetchImpl=fetch}){
- return async req=>{try{
+ return async req=>{let step='request';try{
   const ev=await exact(req,'head');
   if(!anonKey||typeof bucket?.head!=='function')return held();
-  const a=await scope(ev,anonKey,fetchImpl),o=await bucket.head(a.path);
+  step='registry_scope';const a=await scope(ev,anonKey,fetchImpl);step='provider_head';const o=await bucket.head(a.path);
   let state,version=null;
   if(o===null)state='absent';
   else if(o&&o.key===a.path&&typeof o.version==='string'&&o.version.length>0&&o.version.length<=256){state='exists';version=o.version;}
   else return held();
-  if(!same(a,await scope(ev,anonKey,fetchImpl)))return held();
+  step='registry_recheck';if(!same(a,await scope(ev,anonKey,fetchImpl)))return held();
   return json({standing:'ACT',scope:a,state,version});
- }catch{return held();}};
+ }catch{console.warn('welcome_recovery_bridge_held',step);return held();}};
 }
 // Existing independent observer runtime, same HMAC key. Pins bridge and registry.
 export function makeRecoveryStateSigner({anonKey,observerKey,fetchImpl=fetch,now=Date.now}){
- return async req=>{try{
+ return async req=>{let step='request';try{
   const ev=await exact(req,'state');
   if(!observerKey||!anonKey)return held();
-  const a=await scope(ev,anonKey,fetchImpl);
+  step='registry_scope';const a=await scope(ev,anonKey,fetchImpl);
   async function head(){
-   const headers=new Headers(ev.headers);headers.set('x-c3-recovery-observation','head');
-   const r=await fetchImpl(BRIDGE,{method:'POST',headers,redirect:'error',cache:'no-store'});
-   if(r.status!==200||r.redirected)throw Error('head unresolved');
+   step='bridge_http';
+   const headers=new Headers(ev.headers);headers.set('x-c3-recovery-observation','head');headers.set('User-Agent','c3-Welcome-Observer/1.0 (+https://welcome.c3field.online/)');
+   const r=await fetchImpl(BRIDGE,{method:'POST',headers,body:new Uint8Array(0),redirect:'error',cache:'no-store'});
+   if(r.status!==200||r.redirected){console.warn('welcome_recovery_bridge_status',r.status);throw Error('head unresolved');}
+   step='bridge_response';
    const z=await r.json();
    if(z.standing!=='ACT'||!same(z.scope,a)||!['absent','exists'].includes(z.state)||(z.state==='absent'?z.version!==null:typeof z.version!=='string'||!z.version))throw Error('head mismatch');
    return {state:z.state,version:z.version};
   }
   const first=await head(),second=await head();
-  if(!same(first,second)||!same(a,await scope(ev,anonKey,fetchImpl)))return held();
+  step='registry_recheck';if(!same(first,second)||!same(a,await scope(ev,anonKey,fetchImpl)))return held();
+  step='sign';
   const observation={purpose:'welcome_r2_recovery_state_observation_v1',state:first.state,...a,observer_id:'welcome_media_observer_hmac_v1',observed_ms:now()};
   // The exact raw signed bytes are returned, not reserialised by the caller.
   const bytes=te.encode(JSON.stringify(observation));
   const signature=encode(new Uint8Array(await crypto.subtle.sign('HMAC',observerKey,bytes)));
   return json({standing:'ACT',state:first.state,observation_hex:encode(bytes),signature,admission_effect:false});
- }catch{return held();}};
+ }catch{console.warn('welcome_recovery_signer_held',step);return held();}};
 }
