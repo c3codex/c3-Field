@@ -1,4 +1,5 @@
 import {json, type PassageEnv} from "../_lib/c1-passage"
+import {isWelcomeTypedScope,serveWelcomeTypedMedia} from "../_lib/welcome-media/Welcome-Read-Scope.mjs"
 import {resolveEnvironmentSession} from "../_lib/env-session"
 import {
   InitiativeSurfaceResolutionError,
@@ -10,7 +11,7 @@ import {fieldWebPacKey,fieldWebPacManifestKey,qualifiedFieldWebPacSource,resolve
 
 type R2ObjectBody={body:ReadableStream|null;size:number;httpEtag?:string;range?:{offset:number;length:number};writeHttpMetadata?:(headers:Headers)=>void}
 type R2BucketLike={get:(key:string,options?:{range?:{offset:number;length:number}})=>Promise<R2ObjectBody|null>}
-type FreeMediaEnv=PassageEnv&{C1ME_ENV_READY?:R2BucketLike;C3_FIELD_MEDIA?:R2BucketLike}
+type FreeMediaEnv=PassageEnv&{C1ME_ENV_READY?:R2BucketLike;C3_FIELD_MEDIA?:R2BucketLike;WELCOME_MEDIA_R2?:R2BucketLike}
 type RegistryRow=Record<string,unknown>
 
 const PERSONAL_MEDIA_ASSETS=new Set([
@@ -61,7 +62,7 @@ async function readAsset(env:FreeMediaEnv,assetKey:string){
   const rows=await readRows(
     env,
     "c3ops_asset_record",
-    "asset_key,owning_system_key,standing,mime_type,byte_size,content_hash,hash_algorithm,authoritative_custody_provider,authoritative_custody_identifier,authoritative_custody_location,public_retrieval_standing,current_free_binding",
+    "asset_key,owning_system_key,standing,free_eligibility,mime_type,byte_size,content_hash,hash_algorithm,authoritative_custody_provider,authoritative_custody_identifier,authoritative_custody_location,public_retrieval_standing,current_free_binding",
     {asset_key:"eq."+assetKey,owning_system_key:"eq.c3_field"}
   )
   if(rows.length!==1) throw new FreeMediaError("asset_unavailable",404)
@@ -390,6 +391,7 @@ export const onRequestGet:PagesFunction<FreeMediaEnv>=async({request,env})=>{
     if(!assetKey) return json({standing:"free_media_asset_required"},400)
 
     const asset=await readAsset(env,assetKey)
+    if(isWelcomeTypedScope(request,asset)) return serveWelcomeTypedMedia({request,asset,env,parseRange:parseByteRange})
     if(asset.standing!=="operator_approved_webpac_reference"&&asset.standing!=="operator_approved_default_environment_visual")
       return json({standing:"free_media_standing_held"},409)
 
