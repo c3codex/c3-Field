@@ -3,6 +3,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
+import {mountWelcomeMediaTransport} from './mount-welcome-media-transport.mjs'
 
 // Preserve the independently reviewed complete shared Worker and static members.
 // Vite supplies the changed signup frontend; it must not replace shared APIs.
@@ -53,8 +54,9 @@ worker=once(worker,'        const media = version && normalizedProvider(asset.au
 worker=once(worker,'        if (offset !== size || digest !== asset.content_hash) throw new FreeMediaError("welcome_media_integrity_mismatch", 423);','        if (glyph && (size < 12 || String.fromCharCode(...bytes.subarray(0,4)) !== "RIFF" || String.fromCharCode(...bytes.subarray(8,12)) !== "WEBP")) throw new FreeMediaError("welcome_glyph_webp_required", 423);\n        if (offset !== size || digest !== asset.content_hash) throw new FreeMediaError("welcome_media_integrity_mismatch", 423);')
 const redirectSource=fs.readFileSync(path.join(root,'functions/_lib/public-signup.mjs'),'utf8').replace('export function publicSignupRedirect','function publicSignupRedirect')
 worker+='\n;{\n'+redirectSource+'\nconst prior=worker_entry_default.fetch;worker_entry_default.fetch=function(request,env,context){return publicSignupRedirect(request)||Reflect.apply(prior,this,[request,env,context]);};\n}\n'
+worker=mountWelcomeMediaTransport(worker,root)
 fs.writeFileSync(path.join(out,'_worker.js'),worker)
 const preserved=sourceManifest.files.filter(f=>!['_worker.js','index.html'].includes(f.path))
 for(const f of preserved)assert.equal(sha(fs.readFileSync(path.join(out,f.path))),f.sha256,f.path)
-const evidence={sourceCommit:'543760b96c3cc66b5223ef6d64b8dc28ed139ef5',baseWorker:sha(baseWorker),worker:sha(worker),preservedMembers:preserved.length,claim:'prospective shared successor; glyph assignments remain registered WebPAC data; no effect authority created'}
+const evidence={sourceCommit:'543760b96c3cc66b5223ef6d64b8dc28ed139ef5',baseWorker:sha(baseWorker),worker:sha(worker),preservedMembers:preserved.length,welcomeMediaTransportMounted:true,claim:'prospective shared successor; glyph assignments remain registered WebPAC data; no effect authority created'}
 console.log(JSON.stringify(evidence))
