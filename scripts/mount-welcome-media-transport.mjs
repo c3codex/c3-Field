@@ -10,7 +10,8 @@ export function mountWelcomeMediaTransport(worker, root) {
   ['create','R2-create-only.work.mjs',{},['validateR2Authority','observeR2Committed','createOnlyR2']],
   ['observer','R2-observer-bridge.work.mjs',{'R2-create-only.work.mjs':'create'},['makeProviderObservationHandler','makeRemoteObservationBucket']],
   ['native','R2-Native-Transport.work.mjs',{'R2-create-only.work.mjs':'create','R2-observer-bridge.work.mjs':'observer'},['makeR2NativeRpc','makeR2NativeObservationRoute','makeR2NativeSignerRoute','makeR2NativeUploadRoute']],
-  ['pages','Pages-Mount.mjs',{'R2-Native-Transport.work.mjs':'native'},['EXPECTED_REGISTRY','WELCOME_ORIGIN','SIGNER','MAX_MEDIA_BYTES','makePagesMount']],
+  ['recovery','R2-Recovery-Observation.work.mjs',{},['makeRecoveryStateBridge','makeRecoveryStateSigner']],
+  ['pages','Pages-Mount.mjs',{'R2-Native-Transport.work.mjs':'native','R2-Recovery-Observation.work.mjs':'recovery'},['EXPECTED_REGISTRY','WELCOME_ORIGIN','SIGNER','MAX_MEDIA_BYTES','makePagesMount']],
   ['read','Welcome-Read-Scope.mjs',{},['isWelcomeTypedScope','serveWelcomeTypedMedia']]
  ]
  const code=modules.map(([id,name,imports,exports])=>{

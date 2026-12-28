@@ -1,5 +1,6 @@
 // Candidate mount for existing Pages production project; no generic upload API.
 // All authority remains in the authenticated existing protected Registry RPC.
+import {makeRecoveryStateBridge} from './R2-Recovery-Observation.work.mjs';
 import {makeR2NativeRpc,makeR2NativeObservationRoute,makeR2NativeUploadRoute} from './R2-Native-Transport.work.mjs';
 export const EXPECTED_REGISTRY='https://zfihrspxvennjzazxcbj.supabase.co';
 export const WELCOME_ORIGIN='https://welcome.c3field.online';
@@ -30,6 +31,10 @@ export function makePagesMount(kind,{fetchImpl=fetch}={}){
    let size=0;for(const [k,v] of req.headers)size+=k.length+v.length+4;
    if(size>65536)return deny(431);
    const {key,r2}=resolvedConfig(ctx.env);
+   if(req.headers.has('x-c3-recovery-observation')){
+     if(kind!=='observe'||req.headers.get('x-c3-recovery-observation')!=='head')return deny();
+     return makeRecoveryStateBridge({bucket:r2.C3_FIELD_MEDIA,anonKey:key,fetchImpl})(req);
+   }
    const rpc=makeR2NativeRpc({origin:EXPECTED_REGISTRY,expectedOrigin:EXPECTED_REGISTRY,anonKey:key,fetchImpl});
    const routeHandle=kind==='observe'?makeR2NativeObservationRoute({env:r2,rpc,maxBytes:MAX_MEDIA_BYTES}):
      makeR2NativeUploadRoute({env:r2,rpc,signerEndpoint:SIGNER,signerOrigin:EXPECTED_REGISTRY,maxBytes:MAX_MEDIA_BYTES,

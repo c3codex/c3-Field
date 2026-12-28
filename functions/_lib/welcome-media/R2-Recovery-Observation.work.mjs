@@ -1,0 +1,71 @@
+// No new storage writer, role, or signing key. Existing observer signs an explicit
+// provider HEAD state after protected, exact recovery scope resolution.
+const hex=/^[a-f0-9]{64}$/;
+const eventRe=/^welcome:public-media:[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const encode=x=>Array.from(x,b=>b.toString(16).padStart(2,'0')).join('');
+const decode=(s,n)=>{if(typeof s!=='string'||!s||s.length>n*2||!/^(?:[a-f0-9]{2})+$/.test(s))throw Error('exact bytes');return Uint8Array.from(s.match(/../g),x=>parseInt(x,16));};
+const json=o=>Response.json(o,{headers:{'cache-control':'no-store','cdn-cache-control':'no-store'}});
+const held=()=>Response.json({standing:'HLD',reason:'provider_state_unresolved'},{status:409,headers:{'cache-control':'no-store'}});
+const utf8=new TextDecoder('utf-8',{fatal:true});
+const te=new TextEncoder();
+const ORIGIN='https://zfihrspxvennjzazxcbj.supabase.co';
+const BRIDGE='https://welcome.c3field.online/api/welcome-media-observe';
+async function empty(req){if(req.body===null)return true;if(req.headers.get('content-length')!=='0')return false;const r=req.body.getReader();try{const x=await r.read();return x.done===true;}finally{await r.cancel().catch(()=>{});}}
+async function exact(req,marker){
+ if(req.method!=='POST'||req.headers.get('x-c3-recovery-observation')!==marker||!(await empty(req)))throw Error('request');
+ const authorization=req.headers.get('authorization'),event=req.headers.get('x-c3-event'),asset=req.headers.get('x-c3-asset'),sha=req.headers.get('x-c3-disposition-sha256');
+ if(!/^Bearer [A-Za-z0-9_.-]+$/.test(authorization??'')||authorization.length>8192||!eventRe.test(event??'')||!/^[a-zA-Z0-9_-]{1,256}$/.test(asset??'')||!hex.test(sha??'')||req.headers.has('x-c3-copy-token'))throw Error('scope');
+ const source=decode(req.headers.get('x-c3-source-bytes'),32768),disposition=decode(req.headers.get('x-c3-disposition-bytes'),8192);
+ if(encode(new Uint8Array(await crypto.subtle.digest('SHA-256',disposition)))!==sha)throw Error('disposition');
+ const d=JSON.parse(utf8.decode(disposition));
+ if(event!=='welcome:public-media:'+d.occurrence||asset!==d.asset||d.mode!=='create'||d.recovery?.decision!=='recover_expired_unreturned_create_only'||!eventRe.test(d.recovery?.prior_event??'')||!hex.test(d.recovery?.prior_event_sha256??''))throw Error('scope');
+ const headers=new Headers({authorization,'x-c3-event':event,'x-c3-asset':asset,'x-c3-source-bytes':encode(source),'x-c3-disposition-bytes':encode(disposition),'x-c3-disposition-sha256':sha});
+ return {event,asset,sha,d,source,disposition,headers,authorization};
+}
+async function scope(ev,anonKey,fetchImpl){
+ const p={p_source:ev.d.source_ref,p_asset:ev.asset,p_occurrence:ev.d.occurrence,p_source_bytes:'\\x'+encode(ev.source),p_disposition:'\\x'+encode(ev.disposition),p_expected_sha:ev.sha};
+ const r=await fetchImpl(ORIGIN+'/rest/v1/rpc/welcome_r2_recovery_observation_scope_v1',{method:'POST',headers:{apikey:anonKey,authorization:ev.authorization,'content-type':'application/json'},body:JSON.stringify(p),redirect:'error',cache:'no-store'});
+ if(!r.ok||r.redirected)throw Error('scope refused');
+ const a=await r.json();
+ if(a.standing!=='ACT'||a.event!==ev.event||a.asset!==ev.asset||a.prior_event!==ev.d.recovery.prior_event||a.prior_event_sha256!==ev.d.recovery.prior_event_sha256||a.disposition_sha256!==ev.sha||a.source_sha256!==ev.d.source_sha256||a.provider!=='cloudflare_r2'||a.bucket!=='c3-field-media'||a.sha256!==ev.d.sha256||a.path!=='welcome/'+a.sha256+'_intro.mp4'||!hex.test(a.sha256??'')||!hex.test(a.scope_sha256??''))throw Error('scope mismatch');
+ return {event:a.event,asset:a.asset,provider:a.provider,bucket:a.bucket,path:a.path,sha256:a.sha256,prior_event:a.prior_event,prior_event_sha256:a.prior_event_sha256,disposition_sha256:a.disposition_sha256,source_sha256:a.source_sha256,scope_sha256:a.scope_sha256};
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Existing Pages observe route, no put/get/list/delete; null is explicit only
+// if the actual configured R2 HEAD resolved successfully.
+export function makeRecoveryStateBridge({bucket,anonKey,fetchImpl=fetch}){
+ return async req=>{try{
+  const ev=await exact(req,'head');
+  if(!anonKey||typeof bucket?.head!=='function')return held();
+  const a=await scope(ev,anonKey,fetchImpl),o=await bucket.head(a.path);
+  let state,version=null;
+  if(o===null)state='absent';
+  else if(o&&o.key===a.path&&typeof o.version==='string'&&o.version.length>0&&o.version.length<=256){state='exists';version=o.version;}
+  else return held();
+  if(!same(a,await scope(ev,anonKey,fetchImpl)))return held();
+  return json({standing:'ACT',scope:a,state,version});
+ }catch{return held();}};
+}
+// Existing independent observer runtime, same HMAC key. Pins bridge and registry.
+export function makeRecoveryStateSigner({anonKey,observerKey,fetchImpl=fetch,now=Date.now}){
+ return async req=>{try{
+  const ev=await exact(req,'state');
+  if(!observerKey||!anonKey)return held();
+  const a=await scope(ev,anonKey,fetchImpl);
+  async function head(){
+   const headers=new Headers(ev.headers);headers.set('x-c3-recovery-observation','head');
+   const r=await fetchImpl(BRIDGE,{method:'POST',headers,redirect:'error',cache:'no-store'});
+   if(r.status!==200||r.redirected)throw Error('head unresolved');
+   const z=await r.json();
+   if(z.standing!=='ACT'||!same(z.scope,a)||!['absent','exists'].includes(z.state)||(z.state==='absent'?z.version!==null:typeof z.version!=='string'||!z.version))throw Error('head mismatch');
+   return {state:z.state,version:z.version};
+  }
+  const first=await head(),second=await head();
+  if(!same(first,second)||!same(a,await scope(ev,anonKey,fetchImpl)))return held();
+  const observation={purpose:'welcome_r2_recovery_state_observation_v1',state:first.state,...a,observer_id:'welcome_media_observer_hmac_v1',observed_ms:now()};
+  // The exact raw signed bytes are returned, not reserialised by the caller.
+  const bytes=te.encode(JSON.stringify(observation));
+  const signature=encode(new Uint8Array(await crypto.subtle.sign('HMAC',observerKey,bytes)));
+  return json({standing:'ACT',state:first.state,observation_hex:encode(bytes),signature,admission_effect:false});
+ }catch{return held();}};
+}
