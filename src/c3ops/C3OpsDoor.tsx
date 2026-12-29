@@ -1,6 +1,7 @@
+import {RegistrarCarrier} from './RegistrarCarrier'
 import {DnrBackdrop} from "../shared/DnrBackdrop"
 import {PortalHome} from "./PortalHome"
-import {OperatorSignIn} from './OperatorSignIn'
+import {OperatorSignIn,OperatorRoleOccupation} from './OperatorSignIn'
 import {AuthorizationOptics} from './AuthorizationOptics'
 import type {AuthorizationOpticsReadback} from '../../functions/_lib/c3ops-authorization-optics'
 import { useEffect, useState, useCallback, useRef } from "react"
@@ -271,7 +272,7 @@ export default function C3OpsDoor() {
 
   useEffect(()=>{
     document.title="c3Ops"
-    if(route===null || !operatorProof) return
+    if(route===null || route==="/registrar" || !operatorProof) return
     setState(null);setLapzuli(null);setCurrentState(null);setAuthorizationOptics(null);setError("")
     const requestGeneration=++readGeneration.current
     const controller=new AbortController()
@@ -331,6 +332,7 @@ export default function C3OpsDoor() {
     const timer=window.setInterval(()=>setReadEpoch(n=>n+1),60000)
     return ()=>window.clearInterval(timer)
   },[route,operatorProof])
+  if(route==="/registrar") return <RegistrarCarrier/>
   if(route===null) return <DnrBackdrop/>
   const currentComponent=currentState?.components.find(component=>component.key==="current")
   const stations=currentState?.components.filter(component=>component.key!=="current") ?? []
@@ -358,6 +360,7 @@ export default function C3OpsDoor() {
 
       {state && <p>Read-only access. Distribution and operational actions are unavailable in this release.</p>}
       {error && <p role="alert" className="ops-unresolved ops-alert">HLD — {error} <a href={window.location.pathname}>Retry readback</a></p>}
+      {route==="/systems-access/work"&&<OperatorRoleOccupation available={Boolean(operatorProof)}/>}
       {operatorProof && !state && !error && <p role="status" className="ops-reading">Reading registered environments…</p>}
 
       {state && <>

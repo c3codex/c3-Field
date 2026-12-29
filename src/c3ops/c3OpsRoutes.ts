@@ -6,5 +6,5 @@ export const portals = [
 ] as const
 export function c3OpsRoute(path: string) {
   const value = path.replace(/\/+$/,"") || "/"
-  return ["/",...portals.map(p=>p.path),"/relational-operations/lapzuli","/systems-access/current","/systems-access/build","/systems-access/work","/systems-access/registry"].includes(value) ? value : null
+  return ["/","/registrar",...portals.map(p=>p.path),"/relational-operations/lapzuli","/systems-access/current","/systems-access/build","/systems-access/work","/systems-access/registry"].includes(value) ? value : null
 }

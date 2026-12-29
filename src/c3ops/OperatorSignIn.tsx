@@ -1,3 +1,5 @@
+import {roleOccupationSource} from './roleOccupationSource'
+import {RoleOccupation} from './RoleOccupation'
 import {useEffect,useState,useRef} from 'react'
 import {createClient} from '@supabase/supabase-js'
 // Dedicated memory-only human session; never use the app's persisted owner session.
@@ -133,3 +135,6 @@ function NotChazzInbox({expires}:{expires:number}){
  }
  return <section aria-label="NotChazz authorization inbox" className="ops-fallback-request"><h3>Authorization inbox · NotChazz</h3><button type="button" disabled={busy} onClick={()=>void act()}>{busy?'Checking…':'Refresh authorization requests'}</button>{rows.map(row=><div key={row.request_key}><p>{row.requested_effect}</p><p>{row.exclusions}</p><p>Standing: {row.disposition}</p>{row.disposition==='AWAITING_OPERATOR'&&(['ACCEPT','DECLINE','DISPUTE'] as const).map(d=><button type="button" key={d} disabled={busy} onClick={()=>void act(row.request_key,d)}>{d}</button>)}</div>)}{status&&<p role="status">{status}</p>}</section>
 }
+
+// Reuse the same verified memory-only client; never read the persisted owner session.
+export function OperatorRoleOccupation({available}:{available:boolean}){return available&&client?<RoleOccupation client={client} existingNomination={roleOccupationSource}/>:<p role="status">Verified Operator session required for role occupation.</p>}
