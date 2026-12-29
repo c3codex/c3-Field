@@ -56,7 +56,7 @@ export function RoleOccupation({client,existingNomination}:{client:Pick<Supabase
     {nominationSource.state==="held"&&<p role="alert">Existing nomination source is unverified. New nomination is held.</p>}
     {nominationSource.state==="existing"&&<p>Existing nomination found. Resume identity proof and confirmation; a new nomination is unnecessary.</p>}
     {result?.enrollment&&<p>Standing: {result.enrollment}{result.binding_ref&&<> · <code>{result.binding_ref}</code></>}</p>}
-    {nomination&&<p>Nomination: <code>{nomination}</code><br/><a href={"/registrar?nomination="+encodeURIComponent(nomination)}>Actor identity proof in c3Ops</a></p>}
+    {nomination&&<p>Nomination: <code>{nomination}</code><br/><a target="_blank" rel="noopener noreferrer" href={"/registrar?nomination="+encodeURIComponent(nomination)}>Open actor identity proof in a separate c3Ops tab</a><br/>Keep this Operator tab open for confirmation. The nominated actor must use their own account.</p>}
     <label>Actor proof receipt <input value={proof} disabled={busy} onChange={e=>setProof(e.target.value)} autoComplete="off"/></label>
     <button disabled={busy||!/^registrar_auth_proof:[a-f0-9]{64}$/.test(proof)} onClick={()=>run("confirm")}>Confirm proven occupation</button>{" "}
     {result?.enrollment==="bound"&&<button disabled={busy} onClick={()=>run("withdraw")}>Withdraw occupation</button>}
