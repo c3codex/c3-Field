@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {mountWelcomeMediaTransport} from './mount-welcome-media-transport.mjs'
+import {mountProviderRead} from './mount-c3ops-provider-read.mjs'
 
 // Preserve the independently reviewed complete shared Worker and static members.
 // Vite supplies the changed signup frontend; it must not replace shared APIs.
@@ -55,8 +56,12 @@ worker=once(worker,'        if (offset !== size || digest !== asset.content_hash
 const redirectSource=fs.readFileSync(path.join(root,'functions/_lib/public-signup.mjs'),'utf8').replace('export function publicSignupRedirect','function publicSignupRedirect')
 worker+='\n;{\n'+redirectSource+'\nconst prior=worker_entry_default.fetch;worker_entry_default.fetch=function(request,env,context){return publicSignupRedirect(request)||Reflect.apply(prior,this,[request,env,context]);};\n}\n'
 worker=mountWelcomeMediaTransport(worker,root)
+const c3opsProviderPreimage=sha(worker)
+const c3opsProviderSource=fs.readFileSync(path.join(root,'functions/_lib/c3ops-provider-read/Provider-Read.Pages.mjs'),'utf8')
+worker=mountProviderRead(worker,c3opsProviderSource,'d7de5f19c6912d4c64f228e170773e67a7177ec33ad7ce03c732ccebd6ab84df','a9bb7e5fe758464b150d342622180bae2b4f2f7d5b51429320d15870fb50310c')
+assert.equal(sha(worker),'29885dce17ddeb71943d02c7a55729b5222a01d94f3c841ba64c389cc1a1e5b7','exact c3Ops disabled mount')
 fs.writeFileSync(path.join(out,'_worker.js'),worker)
 const preserved=sourceManifest.files.filter(f=>!['_worker.js','index.html'].includes(f.path))
 for(const f of preserved)assert.equal(sha(fs.readFileSync(path.join(out,f.path))),f.sha256,f.path)
-const evidence={sourceCommit:'543760b96c3cc66b5223ef6d64b8dc28ed139ef5',baseWorker:sha(baseWorker),worker:sha(worker),preservedMembers:preserved.length,welcomeMediaTransportMounted:true,claim:'prospective shared successor; glyph assignments remain registered WebPAC data; no effect authority created'}
+const evidence={sourceCommit:'543760b96c3cc66b5223ef6d64b8dc28ed139ef5',baseWorker:sha(baseWorker),worker:sha(worker),preservedMembers:preserved.length,welcomeMediaTransportMounted:true,c3opsProviderReadMounted:true,c3opsProviderReadPreimage:c3opsProviderPreimage,c3opsProviderReadDefaultDisabled:true,claim:'prospective shared successor; glyph assignments remain registered WebPAC data; no effect authority created'}
 console.log(JSON.stringify(evidence))
