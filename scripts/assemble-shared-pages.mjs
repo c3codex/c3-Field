@@ -1,3 +1,4 @@
+import {mountReceiptReconciliation} from '../release/shared-pages/receipt-reconciliation/mount-receipt-reconciliation.mjs'
 import {mountFramedMediaObservation} from "../release/shared-pages/front-door/mount-framed-media-observation.mjs"
 import {sealJoinedRelease} from './seal-joined-release.mjs'
 import {mountUnifiedFrontDoor} from '../release/shared-pages/front-door/mount-unified-front-door.mjs'
@@ -69,6 +70,7 @@ assert.equal(sha(worker),'833b9efee11c193c92b5f3dbb665768ff625d87284c36333a20f6a
 worker=mountRoleOccupation(worker,root,out)
 const frontDoor=mountUnifiedFrontDoor(worker.toString('utf8'),path.join(custody,'front-door'),out)
 worker=mountFramedMediaObservation(frontDoor.worker,root)
+worker=mountReceiptReconciliation(worker,root)
 fs.writeFileSync(path.join(out,'_worker.js'),worker)
 const preserved=sourceManifest.files.filter(f=>!['_worker.js','index.html'].includes(f.path))
 for(const f of preserved)assert.equal(sha(fs.readFileSync(path.join(out,f.path))),f.sha256,f.path)
