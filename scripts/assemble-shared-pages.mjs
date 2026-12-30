@@ -1,3 +1,6 @@
+import {mountFramedMediaObservation} from "../release/shared-pages/front-door/mount-framed-media-observation.mjs"
+import {sealJoinedRelease} from './seal-joined-release.mjs'
+import {mountUnifiedFrontDoor} from '../release/shared-pages/front-door/mount-unified-front-door.mjs'
 import {mountRoleOccupation} from './mount-c3ops-role-occupation.mjs'
 import {mountCombinedParticipant} from './mount-combined-participant.mjs'
 import fs from 'node:fs'
@@ -64,8 +67,11 @@ const providerReadSource=fs.readFileSync(path.join(root,'functions/_lib/c3ops-pr
 worker=mountProviderRead(worker.toString('utf8'),providerReadSource,'4e4b8b9840962b88c19d2e0cf4072346571756c242c2a6527946242534f05c97','a9bb7e5fe758464b150d342622180bae2b4f2f7d5b51429320d15870fb50310c')
 assert.equal(sha(worker),'833b9efee11c193c92b5f3dbb665768ff625d87284c36333a20f6a23fc38ac1c','exact combined plus qualified c3Ops reader')
 worker=mountRoleOccupation(worker,root,out)
+const frontDoor=mountUnifiedFrontDoor(worker.toString('utf8'),path.join(custody,'front-door'),out)
+worker=mountFramedMediaObservation(frontDoor.worker,root)
 fs.writeFileSync(path.join(out,'_worker.js'),worker)
 const preserved=sourceManifest.files.filter(f=>!['_worker.js','index.html'].includes(f.path))
 for(const f of preserved)assert.equal(sha(fs.readFileSync(path.join(out,f.path))),f.sha256,f.path)
 const evidence={sourceCommit:'543760b96c3cc66b5223ef6d64b8dc28ed139ef5',baseWorker:sha(baseWorker),worker:sha(worker),preservedMembers:preserved.length,welcomeMediaTransportMounted:true,c3opsProviderReadMounted:true,c3opsProviderReadPreimage:providerReadPreimage,c3opsProviderReadDefaultDisabled:true,claim:'prospective shared successor; glyph assignments remain registered WebPAC data; no effect authority created'}
-console.log(JSON.stringify(evidence))
+const releaseSeal=sealJoinedRelease(out,JSON.parse(fs.readFileSync(path.join(custody,'Joined-Release-Seal.json'),'utf8')))
+console.log(JSON.stringify({...evidence,releaseSeal}))
